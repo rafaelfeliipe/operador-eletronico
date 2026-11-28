@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="corporate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operador Eletrônico — Gerador LAPA 1.3.1 | Acesso Restrito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Wallpaper -->
+  <div class="glass-wallpaper" aria-hidden="true">
+    <div class="aurora-mesh"></div>
+  </div>
+
+  <!-- TELA DE LOGIN (ÚNICO CONTEÚDO ANTES DA AUTENTICAÇÃO) -->
+  <section id="portal-login-screen" class="portal-login-screen">
+    <div class="glass-surface portal-login-card">
+      <div class="portal-brand">
+        <div class="portal-brand-ico" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="3" opacity="0.92"/>
+            <polygon points="32,55.5 18.2,13 54.4,39.3 9.6,39.3 45.8,13" stroke="currentColor" stroke-width="3" stroke-linejoin="miter" fill="none"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Operador Eletrônico</h1>
+          <p>DeathCore RH · Gerador LAPA 1.3.1 (PRODESP / SGP)</p>
+        </div>
+      </div>
+
+      <div class="portal-security-badge">
+        🔒 Acesso restrito · Módulo protegido por criptografia AES-256
+      </div>
+
+      <form id="portal-login-form" autocomplete="on">
+        <div class="portal-form-group">
+          <label for="portal-user">Usuário</label>
+          <input type="text" id="portal-user" name="username" autocomplete="username" placeholder="Digite seu usuário" required autofocus />
+        </div>
+
+        <div class="portal-form-group">
+          <label for="portal-pass">Senha</label>
+          <div class="portal-input-wrap">
+            <input type="password" id="portal-pass" name="password" autocomplete="current-password" placeholder="Digite a senha de acesso" required style="padding-right: 76px;" />
+            <button type="button" class="portal-toggle-pwd" id="portal-toggle-pwd">Mostrar</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-accent-solid portal-login-btn" id="portal-login-btn">
+          Desbloquear Operador Eletrônico
+        </button>
+
+        <div id="portal-login-error" class="portal-login-error" role="alert"></div>
+      </form>
+
+      <div class="portal-login-footer">
+        <span>Somente módulo Operador Eletrônico</span>
+        <select class="portal-theme-select" id="portal-theme-login" aria-label="Tema visual">
+          <option value="corporate">Corporativo</option>
+          <option value="soft-dark">Dark Suave</option>
+          <option value="corporate-dark">Corporativo Dark</option>
+          <option value="soft">Soft Frost</option>
+          <option value="light">Crystal Light</option>
+          <option value="dark">Aurora Dark</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHELL AUTENTICADO (PREENCHIDO APENAS APÓS DESCRIPTOGRAFIA) -->
+  <div id="portal-shell" class="portal-shell" style="display:none;">
+    <header class="glass-surface portal-topbar">
+      <div class="portal-topbar-brand">
+        <div class="portal-brand-ico" style="width:38px;height:38px;border-radius:11px;" aria-hidden="true">⚡</div>
+        <div>
+          <strong>Operador Eletrônico — Gerador LAPA 1.3.1</strong>
+          <span>DeathCore RH · Acesso exclusivo ao módulo LAPA / SGP</span>
+        </div>
+      </div>
+
+      <div class="portal-topbar-actions">
+        <span class="portal-user-pill" id="portal-user-badge">👤 operador</span>
+        <select class="portal-theme-select" id="portal-theme-app" aria-label="Tema visual">
+          <option value="corporate">Corporativo</option>
+          <option value="soft-dark">Dark Suave</option>
+          <option value="corporate-dark">Corporativo Dark</option>
+          <option value="soft">Soft Frost</option>
+          <option value="light">Crystal Light</option>
+          <option value="dark">Aurora Dark</option>
+        </select>
+        <button type="button" class="btn-glass-sm portal-btn-logout" id="portal-btn-logout">
+          ⏻ Bloquear / Sair
+        </button>
+      </div>
+    </header>
+
+    <main id="portal-app-mount"></main>
+  </div>
+
+  <!-- Cofre criptografado -->
+  <script src="vault.js"></script>
+  <script>
+  (() => {
+    const THEME_KEY = 'operador_portal_tema_v1';
+    const SESSION_KEY = 'operador_portal_session_v1';
+    const TEMAS_VALIDOS = ['corporate', 'soft-dark', 'corporate-dark', 'soft', 'light', 'dark'];
+
+    const loginScreen = document.getElementById('portal-login-screen');
+    const loginForm   = document.getElementById('portal-login-form');
+    const inputUser   = document.getElementById('portal-user');
+    const inputPass   = document.getElementById('portal-pass');
+    const togglePwd   = document.getElementById('portal-toggle-pwd');
+    const loginBtn    = document.getElementById('portal-login-btn');
+    const loginError  = document.getElementById('portal-login-error');
+    const shell       = document.getElementById('portal-shell');
+    const mount       = document.getElementById('portal-app-mount');
+    const userBadge   = document.getElementById('portal-user-badge');
+    const btnLogout   = document.getElementById('portal-btn-logout');
+    const selLogin    = document.getElementById('portal-theme-login');
+    const selApp      = document.getElementById('portal-theme-app');
+
+    let failedAttempts = 0;
+    const activeBlobUrls = [];
+
+    function aplicarTema(tema) {
+      const t = TEMAS_VALIDOS.includes(tema) ? tema : 'corporate';
+      document.documentElement.setAttribute('data-theme', t);
+      selLogin.value = t;
+      selApp.value = t;
+      try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+    }
+
+    aplicarTema(localStorage.getItem(THEME_KEY) || 'corporate');
+    selLogin.addEventListener('change', () => aplicarTema(selLogin.value));
+    selApp.addEventListener('change', () => aplicarTema(selApp.value));
+
+    togglePwd.addEventListener('click', () => {
+      const isPwd = inputPass.type === 'password';
+      inputPass.type = isPwd ? 'text' : 'password';
+      togglePwd.textContent = isPwd ? 'Ocultar' : 'Mostrar';
+    });
+
+    function showError(msg) {
+      loginError.textContent = msg;
+      loginError.classList.add('show');
+    }
+    function clearError() {
+      loginError.textContent = '';
+      loginError.classList.remove('show');
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToB64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function constantTimeEqual(a, b) {
+      if (a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= (a[i] ^ b[i]);
+      return diff === 0;
+    }
+
+    async function deriveKeyBytes(user, pass, saltBytes, iterations) {
+      const secretStr = user.trim().toLowerCase() + '\0' + pass;
+      const secretBytes = new TextEncoder().encode(secretStr);
+      const baseKey = await crypto.subtle.importKey('raw', secretBytes, { name: 'PBKDF2' }, false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+        baseKey,
+        512
+      );
+      return new Uint8Array(bits);
+    }
+
+    async function decryptWithKeyMaterial(keyMaterial, vault) {
+      const salt = b64ToBytes(vault.salt);
+      const iv   = b64ToBytes(vault.iv);
+      const mac  = b64ToBytes(vault.mac);
+      const ct   = b64ToBytes(vault.ct);
+
+      const encRaw = keyMaterial.slice(0, 32);
+      const macRaw = keyMaterial.slice(32, 64);
+
+      const macInput = new Uint8Array(salt.length + iv.length + ct.length);
+      macInput.set(salt, 0);
+      macInput.set(iv, salt.length);
+      macInput.set(ct, salt.length + iv.length);
+
+      const hmacKey = await crypto.subtle.importKey('raw', macRaw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const calcMac = new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, macInput));
+      if (!constantTimeEqual(calcMac, mac)) {
+        throw new Error('INVALID_CREDENTIALS');
+      }
+
+      const aesKey = await crypto.subtle.importKey('raw', encRaw, { name: 'AES-CBC' }, false, ['decrypt']);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aesKey, ct);
+      const jsonText = new TextDecoder().decode(plainBuf);
+      return JSON.parse(jsonText);
+    }
+
+    function montarModulo(payload) {
+      // 1. Injeta CSS dedicado do Operador Eletrônico
+      const oldStyle = document.getElementById('lapa-dynamic-css');
+      if (oldStyle) oldStyle.remove();
+      const styleEl = document.createElement('style');
+      styleEl.id = 'lapa-dynamic-css';
+      styleEl.textContent = payload.css || '';
+      document.head.appendChild(styleEl);
+
+      // 2. Injeta HTML exclusivo do módulo
+      mount.innerHTML = payload.html || '';
+
+      // 3. Conecta os modelos Excel embutidos no cofre (para download protegido)
+      if (payload.modelos && typeof payload.modelos === 'object') {
+        Object.entries(payload.modelos).forEach(([hrefRel, b64]) => {
+          const link = mount.querySelector(`a[href="${hrefRel}"]`);
+          if (!link || !b64) return;
+          const bytes = b64ToBytes(b64);
+          const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const url = URL.createObjectURL(blob);
+          activeBlobUrls.push(url);
+          link.href = url;
+          link.setAttribute('download', hrefRel.split('/').pop());
+        });
+      }
+
+      // 4. Exibe shell e oculta login
+      userBadge.textContent = '👤 ' + (payload.user || 'operador');
+      loginScreen.style.display = 'none';
+      shell.style.display = 'block';
+
+      // 5. Inicializa lógica isolada do Operador Eletrônico (lapa131.js)
+      const runner = new Function(payload.js || '');
+      runner();
+    }
+
+    function bloquearSessao() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+      activeBlobUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
+      location.reload();
+    }
+
+    btnLogout.addEventListener('click', bloquearSessao);
+
+    loginForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      clearError();
+
+      if (!window.crypto || !window.crypto.subtle) {
+        showError('Este navegador bloqueou a API de criptografia (Web Crypto). Acesse via HTTPS (GitHub Pages) ou localhost.');
+        return;
+      }
+      const vault = window.__OPERADOR_VAULT__;
+      if (!vault || !vault.ct) {
+        showError('Cofre criptografado (vault.js) não encontrado. Verifique a publicação dos arquivos.');
+        return;
+      }
+
+      const user = inputUser.value.trim();
+      const pass = inputPass.value;
+      if (!user || !pass) {
+        showError('Informe usuário e senha para continuar.');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      const originalLabel = loginBtn.textContent;
+      loginBtn.textContent = 'Verificando e descriptografando...';
+
+      try {
+        if (failedAttempts > 0) {
+          const delayMs = Math.min(failedAttempts * 600, 3000);
+          await new Promise(r => setTimeout(r, delayMs));
+        }
+
+        const salt = b64ToBytes(vault.salt);
+        const keyMaterial = await deriveKeyBytes(user, pass, salt, vault.iter || 250000);
+        const payload = await decryptWithKeyMaterial(keyMaterial, vault);
+
+        // Mantém a sessão apenas enquanto esta aba permanecer aberta
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+            k: bytesToB64(keyMaterial),
+            builtAt: vault.builtAt || ''
+          }));
+        } catch (_) {}
+
+        failedAttempts = 0;
+        inputPass.value = '';
+        montarModulo(payload);
+      } catch (err) {
+        failedAttempts++;
+        showError('Usuário ou senha incorretos. Verifique as credenciais e tente novamente.');
+        inputPass.focus();
+        inputPass.select();
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = originalLabel;
+      }
+    });
+
+    // Restaura sessão ativa somente na mesma aba (sessionStorage é limpo ao fechar a aba)
+    (async () => {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        const vault = window.__OPERADOR_VAULT__;
+        if (!raw || !vault || !window.crypto || !window.crypto.subtle) return;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.k || saved.builtAt !== (vault.builtAt || '')) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return;
+        }
+        const keyMaterial = b64ToBytes(saved.k);
+        const payload = await decryptWithKeyMaterial(keyMaterial, vault);
+        montarModulo(payload);
+      } catch (_) {
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (__) {}
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>
