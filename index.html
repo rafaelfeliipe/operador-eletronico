@@ -436,7 +436,18 @@
       if (!root || root.dataset.opAnimBound) return;
       root.dataset.opAnimBound = '1';
 
+      const resetLapaPipeline = () => {
+        const fill = document.getElementById('lapa-pipe-fill');
+        if (fill) fill.style.width = '0%';
+        root.querySelectorAll('#lapa-run-timeline .run-node').forEach((n, i) => {
+          n.classList.remove('is-done', 'is-active');
+          const d = n.querySelector('.run-node-dot');
+          if (d) d.textContent = String(i + 1);
+        });
+      };
+
       const setLapaPipeline = (activeIdx) => {
+        if (activeIdx < 0) { resetLapaPipeline(); return; }
         const fill = document.getElementById('lapa-pipe-fill');
         const pcts = [15, 45, 78, 100, 100];
         if (fill) fill.style.width = (pcts[clamp(activeIdx, 0, 4)] || 0) + '%';
@@ -467,8 +478,8 @@
           if (dz) dz.classList.remove('is-processing');
           if (iconBox) iconBox.innerHTML = origIcon;
           const total = document.getElementById('lapa-statTotal') ? document.getElementById('lapa-statTotal').textContent : '0';
-          if (titleEl) titleEl.textContent = (fileLabel || 'Lote CLT') + ' • ' + total + ' registro(s) validado(s)';
-          if (subEl) subEl.textContent = 'Clique novamente ou arraste outra planilha para substituir';
+          if (titleEl) titleEl.textContent = (fileLabel || 'Lote CLT') + ' • ' + total + ' registro(s) pronto(s)';
+          if (subEl) subEl.textContent = 'Clique em "Converter & Baixar TXT SGP" para gerar ou substitua a planilha';
           const strip = document.getElementById('lapa-kpi-strip');
           if (strip && typeof window.uiGenerate === 'function' && motionEnabled()) {
             const sr = strip.getBoundingClientRect();
@@ -483,16 +494,21 @@
         }, 920);
       };
 
-      const autoBtn = document.getElementById('lapa-auto-dl-check');
-      const autoNative = document.getElementById('lapa-qf_autoDownload');
-      if (autoBtn && autoNative) {
-        const p = autoBtn.querySelector('svg path');
-        if (p && p.getTotalLength) autoBtn.style.setProperty('--check-len', String(Math.ceil(p.getTotalLength()) + 1));
-        const syncAuto = () => autoBtn.setAttribute('aria-checked', String(autoNative.checked));
-        autoBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); autoNative.checked = !autoNative.checked; syncAuto(); autoNative.dispatchEvent(new Event('change', { bubbles: true })); });
-        autoNative.addEventListener('change', syncAuto);
-        syncAuto();
-      }
+      const showSubtleQfHint = (msg) => {
+        const fb = document.getElementById('lapa-qf_feedback');
+        if (!fb) return;
+        clearTimeout(fb._hintFade);
+        clearTimeout(fb._hintHide);
+        fb.className = 'lapa-qf-feedback is-warn';
+        fb.textContent = msg;
+        fb.style.display = 'inline-flex';
+        void fb.offsetWidth;
+        fb.classList.add('is-visible');
+        fb._hintFade = setTimeout(() => {
+          fb.classList.remove('is-visible');
+          fb._hintHide = setTimeout(() => { fb.style.display = 'none'; }, 220);
+        }, 2400);
+      };
 
       const dlRing = document.getElementById('lapa-dl-model-ring');
       if (dlRing) {
@@ -503,29 +519,41 @@
       }
 
       const cltBtn = document.getElementById('lapa-btnLoadCltDemo');
-      if (cltBtn) cltBtn.addEventListener('click', () => runLapaUploadSweep('Exemplo CLT (4 VDs)', (t) => toast('Lote CLT carregado', t + ' registro(s) prontos no layout 250B.')));
+      if (cltBtn) cltBtn.addEventListener('click', () => runLapaUploadSweep('Exemplo CLT (4 VDs)'));
 
       ['lapa-qf_fileInput', 'lapa-fileInput'].forEach(inpId => {
         const inp = document.getElementById(inpId);
         if (!inp) return;
         inp.addEventListener('change', () => {
           const name = inp.files && inp.files[0] ? inp.files[0].name : 'Planilha importada';
-          runLapaUploadSweep(name, (t) => toast('Planilha processada', name + ' • ' + t + ' linha(s) validadas em 250B.'));
+          runLapaUploadSweep(name);
         });
       });
+
+      const qfDz = document.getElementById('lapa-qf_dropzone');
+      if (qfDz) {
+        qfDz.addEventListener('drop', (e) => {
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) runLapaUploadSweep(file.name);
+        });
+      }
 
       const convBtn = document.getElementById('lapa-convert-sync-btn');
       if (convBtn) {
         convBtn.addEventListener('click', () => {
           const totalNum = parseInt((document.getElementById('lapa-statTotal') || {}).textContent || '0', 10) || 0;
-          if (totalNum <= 0) { const pick = document.getElementById('lapa-qf_fileInput'); if (pick) pick.click(); return; }
+          if (totalNum <= 0) {
+            if (qfDz) { qfDz.classList.add('is-attention'); setTimeout(() => qfDz.classList.remove('is-attention'), 1200); }
+            showSubtleQfHint('Suba uma planilha no quadro Arquivo de Entrada primeiro.');
+            return;
+          }
           setLapaPipeline(1);
           setTimeout(() => setLapaPipeline(2), 280);
           setTimeout(() => setLapaPipeline(4), 620);
           runSyncPill(convBtn, {
             doneText: 'TXT SGP Gerado',
             duration: 820,
-            onComplete: () => { const realBtn = document.getElementById('lapa-qf_btnDownloadNow'); if (realBtn) realBtn.click(); toast('Arquivo TXT ANSI gerado', totalNum + ' linha(s) exportadas no layout LAPA 1.3.1.'); }
+            onComplete: () => { const realBtn = document.getElementById('lapa-qf_btnDownloadNow'); if (realBtn) realBtn.click(); }
           });
         });
       }
@@ -548,8 +576,10 @@
 
       const statTotal = document.getElementById('lapa-statTotal');
       if (statTotal && 'MutationObserver' in window) {
-        new MutationObserver(() => { if ((parseInt(statTotal.textContent || '0', 10) || 0) > 0) setLapaPipeline(4); })
-          .observe(statTotal, { childList: true, characterData: true, subtree: true });
+        new MutationObserver(() => {
+          if ((parseInt(statTotal.textContent || '0', 10) || 0) > 0) setLapaPipeline(4);
+          else resetLapaPipeline();
+        }).observe(statTotal, { childList: true, characterData: true, subtree: true });
       }
 
       const ACTION_RE = /(converter|baixar|carregar|exemplo|exportar|copiar|adicionar|linha|aplicar|preencher|sobrescrever|importar|gerar|salvar|processar|subir)/i;
