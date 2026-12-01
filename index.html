@@ -34,7 +34,6 @@
         <span>Operador Eletrônico</span>
       </div>
 
-      <!-- Compact 9-Theme Dropdown Grouped in the Top-Right Corner -->
       <div class="dropdown-anchor login-theme-dd-wrap" id="portal-login-theme-dd">
         <button type="button" class="topbar-pill-btn login-theme-trigger" id="portal-theme-login-btn" data-dropdown-trigger="portal-theme-login-menu" aria-haspopup="true" aria-expanded="false" title="Trocar tema">
           <span class="swatch-dots" id="portal-theme-login-swatches">
@@ -96,7 +95,7 @@
     </div>
   </section>
 
-  <!-- SHELL AUTENTICADO (PREENCHIDO APENAS APÓS DESCRIPTOGRAFIA) -->
+  <!-- SHELL AUTENTICADO (PREENCHIDO APENAS APÓS DESCRIPTOGRAFIA DO COFRE) -->
   <div id="portal-shell" class="portal-shell" style="display:none;">
     <header class="portal-topbar">
       <div class="portal-topbar-brand">
@@ -115,7 +114,6 @@
           <span id="portal-user-name">operador</span>
         </span>
 
-        <!-- 9-Theme Dropdown with 3 Color Swatches -->
         <div class="dropdown-anchor" id="portal-app-theme-dd">
           <button type="button" class="topbar-pill-btn" id="portal-theme-app-btn" data-dropdown-trigger="portal-theme-app-menu" aria-haspopup="true" aria-expanded="false" title="Trocar tema">
             <span class="swatch-dots" id="portal-theme-app-swatches">
@@ -139,9 +137,10 @@
     <main id="portal-app-mount"></main>
   </div>
 
-  <!-- Efeito ui-generation (compatível com GitHub Pages e file://) -->
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
   <script src="vendor/ui-generation-bundle.js"></script>
-  <!-- Cofre criptografado (INTACTO) -->
   <script src="vault.js"></script>
   <script>
   (() => {
@@ -162,13 +161,9 @@
     ];
     const THEME_IDS = THEMES.map(t => t.id);
     const LEGACY_MAP = {
-      corporate: 'ocean-clean',
-      light: 'ocean-clean',
-      soft: 'ocean-clean',
-      'corporate-dark': 'antigravity-dark',
-      'soft-dark': 'antigravity-dark',
-      'pitch-black': 'antigravity-dark',
-      dark: 'nebula-violet'
+      corporate: 'ocean-clean', light: 'ocean-clean', soft: 'ocean-clean',
+      'corporate-dark': 'antigravity-dark', 'soft-dark': 'antigravity-dark',
+      'pitch-black': 'antigravity-dark', dark: 'nebula-violet'
     };
 
     const loginScreen = document.getElementById('portal-login-screen');
@@ -186,6 +181,27 @@
     let failedAttempts = 0;
     const activeBlobUrls = [];
     let openMenuEl = null;
+
+    const motionEnabled = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function toast(title, desc, tone) {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = 't-toast';
+      const isDanger = tone === 'danger';
+      const iconSvg = isDanger
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>';
+      el.innerHTML =
+        '<span style="width:28px;height:28px;border-radius:50%;background:' + (isDanger ? 'var(--danger-soft)' : 'var(--success-soft)') + ';color:' + (isDanger ? 'var(--danger)' : 'var(--success)') + ';display:grid;place-items:center;flex-shrink:0;">' + iconSvg + '</span>' +
+        '<div style="flex:1;min-width:0;"><div style="font-weight:600;font-size:0.83rem;color:var(--ink-primary);">' + title + '</div>' +
+        (desc ? '<div style="font-size:0.74rem;color:var(--ink-muted);margin-top:2px;">' + desc + '</div>' : '') + '</div>';
+      stack.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('is-open'));
+      setTimeout(() => { el.classList.remove('is-open'); el.classList.add('is-closing'); setTimeout(() => el.remove(), 280); }, 3200);
+    }
 
     function resolveTheme(raw) {
       if (THEME_IDS.includes(raw)) return raw;
@@ -240,12 +256,8 @@
         });
       });
 
-      document.addEventListener('click', (e) => {
-        if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu(openMenuEl);
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && openMenuEl) closeMenu(openMenuEl);
-      });
+      document.addEventListener('click', (e) => { if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu(openMenuEl); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openMenuEl) closeMenu(openMenuEl); });
     }
 
     function aplicarTema(tema) {
@@ -253,17 +265,9 @@
       const meta = THEMES.find(t => t.id === id) || THEMES[0];
       document.documentElement.setAttribute('data-theme', id);
       const swHTML = meta.swatches.map(c => '<span class="swatch-dot" style="background:' + c + ';"></span>').join('');
-      ['portal-theme-login-label', 'portal-theme-app-label'].forEach(k => {
-        const el = document.getElementById(k);
-        if (el) el.textContent = meta.label;
-      });
-      ['portal-theme-login-swatches', 'portal-theme-app-swatches'].forEach(k => {
-        const el = document.getElementById(k);
-        if (el) el.innerHTML = swHTML;
-      });
-      document.querySelectorAll('[data-set-theme]').forEach(btn => {
-        btn.classList.toggle('is-selected', btn.dataset.setTheme === id);
-      });
+      ['portal-theme-login-label', 'portal-theme-app-label'].forEach(k => { const el = document.getElementById(k); if (el) el.textContent = meta.label; });
+      ['portal-theme-login-swatches', 'portal-theme-app-swatches'].forEach(k => { const el = document.getElementById(k); if (el) el.innerHTML = swHTML; });
+      document.querySelectorAll('[data-set-theme]').forEach(btn => btn.classList.toggle('is-selected', btn.dataset.setTheme === id));
       try { localStorage.setItem(THEME_KEY, id); } catch (_) {}
     }
 
@@ -296,13 +300,11 @@
       for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
       return out;
     }
-
     function bytesToB64(bytes) {
       let bin = '';
       for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
       return btoa(bin);
     }
-
     function constantTimeEqual(a, b) {
       if (a.length !== b.length) return false;
       let diff = 0;
@@ -314,11 +316,7 @@
       const secretStr = user.trim().toLowerCase() + '\0' + pass;
       const secretBytes = new TextEncoder().encode(secretStr);
       const baseKey = await crypto.subtle.importKey('raw', secretBytes, { name: 'PBKDF2' }, false, ['deriveBits']);
-      const bits = await crypto.subtle.deriveBits(
-        { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
-        baseKey,
-        512
-      );
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' }, baseKey, 512);
       return new Uint8Array(bits);
     }
 
@@ -327,7 +325,6 @@
       const iv   = b64ToBytes(vault.iv);
       const mac  = b64ToBytes(vault.mac);
       const ct   = b64ToBytes(vault.ct);
-
       const encRaw = keyMaterial.slice(0, 32);
       const macRaw = keyMaterial.slice(32, 64);
 
@@ -338,65 +335,229 @@
 
       const hmacKey = await crypto.subtle.importKey('raw', macRaw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
       const calcMac = new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, macInput));
-      if (!constantTimeEqual(calcMac, mac)) {
-        throw new Error('INVALID_CREDENTIALS');
-      }
+      if (!constantTimeEqual(calcMac, mac)) throw new Error('INVALID_CREDENTIALS');
 
       const aesKey = await crypto.subtle.importKey('raw', encRaw, { name: 'AES-CBC' }, false, ['decrypt']);
       const plainBuf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aesKey, ct);
-      const jsonText = new TextDecoder().decode(plainBuf);
-      return JSON.parse(jsonText);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
     }
 
-    /* Tactile Sync Progress Pill (0% → 100% → Emerald Checkmark) + Green Limpar */
+    /* ── Operador Eletrônico Full DeathCore RH Animations Runtime ── */
+    function runSyncPill(pill, opts) {
+      if (!pill || pill.dataset.syncState === 'loading') return;
+      opts = opts || {};
+      const trackFill = pill.querySelector('.sync-fill');
+      const pctEl = pill.querySelector('.sync-pct');
+      const doneLabel = pill.querySelector('.sync-done-label');
+      if (doneLabel && opts.doneText) doneLabel.textContent = opts.doneText;
+      const dur = opts.duration || 860;
+      pill.dataset.syncState = 'loading';
+      if (trackFill) trackFill.style.width = '0%';
+      if (pctEl) pctEl.textContent = '0%';
+      const finish = () => {
+        if (trackFill) trackFill.style.width = '100%';
+        if (pctEl) pctEl.textContent = '100%';
+        pill.dataset.syncState = 'done';
+        if (typeof opts.onComplete === 'function') opts.onComplete();
+        setTimeout(() => {
+          pill.dataset.syncState = 'idle';
+          if (trackFill) trackFill.style.width = '0%';
+          if (pctEl) pctEl.textContent = '0%';
+        }, 2100);
+      };
+      if (!motionEnabled()) { finish(); return; }
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const pct = Math.min(100, Math.round((1 - Math.pow(1 - t, 2.2)) * 100));
+        if (trackFill) trackFill.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (t < 1) requestAnimationFrame(tick); else finish();
+      };
+      requestAnimationFrame(tick);
+    }
+
     function runBtnSync(btn, doneLabel, dur) {
-      if (!btn || btn.classList.contains('is-btn-syncing') || btn.classList.contains('is-btn-done')) return;
+      if (!btn || btn.classList.contains('is-btn-syncing') || btn.classList.contains('is-btn-done') || btn.classList.contains('um-dl') || btn.classList.contains('um-copy') || btn.classList.contains('sync-pill')) return;
       const origHTML = btn.innerHTML;
       btn.classList.add('is-btn-syncing');
-      btn.innerHTML =
-        '<span class="btn-sync-wrap" aria-hidden="true">' +
-          '<span class="btn-sync-track"><span class="btn-sync-fill"></span></span>' +
-          '<span class="btn-sync-pct">0%</span>' +
-        '</span>';
+      btn.innerHTML = '<span class="btn-sync-wrap" aria-hidden="true"><span class="btn-sync-track"><span class="btn-sync-fill"></span></span><span class="btn-sync-pct">0%</span></span>';
       const fill = btn.querySelector('.btn-sync-fill');
       const pctEl = btn.querySelector('.btn-sync-pct');
-      const totalDur = dur || 620;
+      const totalDur = dur || 600;
       const start = performance.now();
-
       const finish = () => {
         btn.classList.remove('is-btn-syncing');
         btn.classList.add('is-btn-done');
-        btn.innerHTML =
-          '<span class="btn-done-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>' +
-          '<span>' + (doneLabel || 'Pronto') + '</span>';
-        setTimeout(() => {
-          btn.classList.remove('is-btn-done');
-          btn.innerHTML = origHTML;
-        }, 1450);
+        btn.innerHTML = '<span class="btn-done-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>' + (doneLabel || 'Pronto') + '</span>';
+        setTimeout(() => { btn.classList.remove('is-btn-done'); btn.innerHTML = origHTML; }, 1400);
       };
-
+      if (!motionEnabled()) { finish(); return; }
       const tick = (now) => {
         const t = Math.min(1, (now - start) / totalDur);
         const pct = Math.min(100, Math.round((1 - Math.pow(1 - t, 2.2)) * 100));
         if (fill) fill.style.width = pct + '%';
         if (pctEl) pctEl.textContent = pct + '%';
-        if (t < 1) requestAnimationFrame(tick);
-        else finish();
+        if (t < 1) requestAnimationFrame(tick); else finish();
       };
       requestAnimationFrame(tick);
     }
 
-    function wirePortalAnimations() {
-      if (mount.dataset.animBound) return;
-      mount.dataset.animBound = '1';
-      const ACTION_RE = /(converter|baixar|carregar|exemplo|exportar|copiar|adicionar|linha|aplicar|preencher|sobrescrever|importar|gerar|salvar|processar|subir|ver layout)/i;
+    function arcBreathHTML(size) {
+      return '<span class="loader-arc-breath" style="--size:' + (size || 30) + 'px;" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="arc-bg" cx="20" cy="20" r="15"/><circle class="arc-fg" cx="20" cy="20" r="15"/></svg></span>';
+    }
 
+    function bindDownloadRing(btn, opts) {
+      if (!btn || btn.dataset.umDlBound) return;
+      btn.dataset.umDlBound = '1';
+      const bar = btn.querySelector('.um-dl-ring .bar');
+      const len = 2 * Math.PI * 11;
+      let progress = 0, raf = 0, timer = 0;
+      const reset = () => { cancelAnimationFrame(raf); clearTimeout(timer); btn.dataset.state = 'idle'; progress = 0; if (bar) bar.style.strokeDashoffset = len.toFixed(2); };
+      const tick = () => {
+        progress = Math.min(1, progress + (progress > 0.78 ? 0.018 : 0.028 + Math.random() * 0.022));
+        if (bar) bar.style.strokeDashoffset = (len * (1 - progress)).toFixed(2);
+        if (progress < 1) { raf = requestAnimationFrame(tick); return; }
+        btn.dataset.state = 'done';
+        if (typeof opts.onComplete === 'function') opts.onComplete();
+        timer = setTimeout(reset, 1750);
+      };
+      btn.addEventListener('click', () => {
+        if (btn.dataset.state === 'loading') { reset(); if (typeof opts.onCancel === 'function') opts.onCancel(); return; }
+        if (btn.dataset.state === 'done') return;
+        progress = 0; btn.dataset.state = 'loading';
+        if (!motionEnabled()) { btn.dataset.state = 'done'; if (typeof opts.onComplete === 'function') opts.onComplete(); timer = setTimeout(reset, 1750); return; }
+        raf = requestAnimationFrame(tick);
+      });
+    }
+
+    function initOperadorAnimations() {
+      const root = document.getElementById('tela-operador');
+      if (!root || root.dataset.opAnimBound) return;
+      root.dataset.opAnimBound = '1';
+
+      const setLapaPipeline = (activeIdx) => {
+        const fill = document.getElementById('lapa-pipe-fill');
+        const pcts = [15, 45, 78, 100, 100];
+        if (fill) fill.style.width = (pcts[clamp(activeIdx, 0, 4)] || 0) + '%';
+        root.querySelectorAll('#lapa-run-timeline .run-node').forEach((n, i) => {
+          const done = i < activeIdx || activeIdx >= 4;
+          n.classList.toggle('is-done', done);
+          n.classList.toggle('is-active', i === activeIdx && activeIdx < 4);
+          const d = n.querySelector('.run-node-dot');
+          if (d) d.textContent = done ? '✓' : String(i + 1);
+        });
+      };
+
+      const runLapaUploadSweep = (fileLabel, afterDone) => {
+        const dz = document.getElementById('lapa-qf_dropzone');
+        const iconBox = document.getElementById('lapa-dz-icon');
+        const titleEl = document.getElementById('lapa-dz-title');
+        const subEl = document.getElementById('lapa-dz-sub');
+        const origIcon = iconBox ? (iconBox.dataset.origIcon || (iconBox.dataset.origIcon = iconBox.innerHTML)) : '';
+        if (dz) dz.classList.add('is-processing');
+        if (iconBox) iconBox.innerHTML = arcBreathHTML(30);
+        if (titleEl) titleEl.textContent = 'Processando ' + (fileLabel || 'planilha de férias') + '…';
+        if (subEl) subEl.textContent = 'Lendo colunas e validando posições 001 a 250';
+        setLapaPipeline(0);
+        setTimeout(() => { setLapaPipeline(1); if (subEl) subEl.textContent = 'Conferindo layout posicional LAPA 1.3.1 (250 bytes/linha)…'; }, 280);
+        setTimeout(() => { setLapaPipeline(2); if (subEl) subEl.textContent = 'Aplicando codificação Windows-1252 ANSI + CRLF…'; }, 580);
+        setTimeout(() => {
+          setLapaPipeline(4);
+          if (dz) dz.classList.remove('is-processing');
+          if (iconBox) iconBox.innerHTML = origIcon;
+          const total = document.getElementById('lapa-statTotal') ? document.getElementById('lapa-statTotal').textContent : '0';
+          if (titleEl) titleEl.textContent = (fileLabel || 'Lote CLT') + ' • ' + total + ' registro(s) validado(s)';
+          if (subEl) subEl.textContent = 'Clique novamente ou arraste outra planilha para substituir';
+          const strip = document.getElementById('lapa-kpi-strip');
+          if (strip && typeof window.uiGenerate === 'function' && motionEnabled()) {
+            const sr = strip.getBoundingClientRect();
+            if (sr.height >= 40 && sr.height <= 260) { try { window.uiGenerate(strip, { mode: 'skeleton', duration: 950 }); } catch (_) {} }
+          }
+          const gridWrap = document.querySelector('#lapa-panel4 .lapa-table-wrap');
+          if (gridWrap && gridWrap.offsetParent !== null && motionEnabled()) {
+            gridWrap.classList.remove('dc-gentle-reveal'); void gridWrap.offsetWidth; gridWrap.classList.add('dc-gentle-reveal');
+            setTimeout(() => gridWrap.classList.remove('dc-gentle-reveal'), 620);
+          }
+          if (typeof afterDone === 'function') afterDone(total);
+        }, 920);
+      };
+
+      const autoBtn = document.getElementById('lapa-auto-dl-check');
+      const autoNative = document.getElementById('lapa-qf_autoDownload');
+      if (autoBtn && autoNative) {
+        const p = autoBtn.querySelector('svg path');
+        if (p && p.getTotalLength) autoBtn.style.setProperty('--check-len', String(Math.ceil(p.getTotalLength()) + 1));
+        const syncAuto = () => autoBtn.setAttribute('aria-checked', String(autoNative.checked));
+        autoBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); autoNative.checked = !autoNative.checked; syncAuto(); autoNative.dispatchEvent(new Event('change', { bubbles: true })); });
+        autoNative.addEventListener('change', syncAuto);
+        syncAuto();
+      }
+
+      const dlRing = document.getElementById('lapa-dl-model-ring');
+      if (dlRing) {
+        bindDownloadRing(dlRing, {
+          onComplete: () => { const realDl = document.getElementById('lapa-btnDownloadModeloSimples'); if (realDl) realDl.click(); toast('Modelo baixado', 'Planilha modelo de férias LAPA 1.3.1 baixada com sucesso.'); },
+          onCancel: () => toast('Download cancelado', 'Clique novamente para reiniciar.', 'danger')
+        });
+      }
+
+      const cltBtn = document.getElementById('lapa-btnLoadCltDemo');
+      if (cltBtn) cltBtn.addEventListener('click', () => runLapaUploadSweep('Exemplo CLT (4 VDs)', (t) => toast('Lote CLT carregado', t + ' registro(s) prontos no layout 250B.')));
+
+      ['lapa-qf_fileInput', 'lapa-fileInput'].forEach(inpId => {
+        const inp = document.getElementById(inpId);
+        if (!inp) return;
+        inp.addEventListener('change', () => {
+          const name = inp.files && inp.files[0] ? inp.files[0].name : 'Planilha importada';
+          runLapaUploadSweep(name, (t) => toast('Planilha processada', name + ' • ' + t + ' linha(s) validadas em 250B.'));
+        });
+      });
+
+      const convBtn = document.getElementById('lapa-convert-sync-btn');
+      if (convBtn) {
+        convBtn.addEventListener('click', () => {
+          const totalNum = parseInt((document.getElementById('lapa-statTotal') || {}).textContent || '0', 10) || 0;
+          if (totalNum <= 0) { const pick = document.getElementById('lapa-qf_fileInput'); if (pick) pick.click(); return; }
+          setLapaPipeline(1);
+          setTimeout(() => setLapaPipeline(2), 280);
+          setTimeout(() => setLapaPipeline(4), 620);
+          runSyncPill(convBtn, {
+            doneText: 'TXT SGP Gerado',
+            duration: 820,
+            onComplete: () => { const realBtn = document.getElementById('lapa-qf_btnDownloadNow'); if (realBtn) realBtn.click(); toast('Arquivo TXT ANSI gerado', totalNum + ' linha(s) exportadas no layout LAPA 1.3.1.'); }
+          });
+        });
+      }
+
+      const copyMorph = document.getElementById('lapa-copy-txt-morph');
+      if (copyMorph) {
+        let cTimer = 0;
+        copyMorph.addEventListener('click', () => {
+          const realCopy = document.getElementById('lapa-btnCopyTxt');
+          if (realCopy) realCopy.click();
+          copyMorph.dataset.done = '';
+          toast('TXT LAPA copiado', 'Conteúdo posicional 250B copiado para a área de transferência.');
+          clearTimeout(cTimer);
+          cTimer = setTimeout(() => delete copyMorph.dataset.done, 1650);
+        });
+      }
+
+      const guideBtn = document.getElementById('lapa-btnShowGuide');
+      if (guideBtn) guideBtn.addEventListener('click', () => runBtnSync(guideBtn, 'Layout aberto', 460));
+
+      const statTotal = document.getElementById('lapa-statTotal');
+      if (statTotal && 'MutationObserver' in window) {
+        new MutationObserver(() => { if ((parseInt(statTotal.textContent || '0', 10) || 0) > 0) setLapaPipeline(4); })
+          .observe(statTotal, { childList: true, characterData: true, subtree: true });
+      }
+
+      const ACTION_RE = /(converter|baixar|carregar|exemplo|exportar|copiar|adicionar|linha|aplicar|preencher|sobrescrever|importar|gerar|salvar|processar|subir)/i;
       mount.addEventListener('click', (e) => {
-        const btn = e.target.closest('button');
-        if (!btn) return;
+        const btn = e.target.closest('button.btn, button.lapa-btn');
+        if (!btn || btn.id === 'lapa-btnShowGuide' || btn.classList.contains('sync-pill') || btn.classList.contains('um-dl') || btn.classList.contains('um-copy')) return;
         const txt = (btn.textContent || '').trim().toLowerCase();
         if (!txt || txt.includes('fechar') || txt.includes('cancelar') || txt.includes('expandir') || txt.includes('recolher')) return;
-
         if (txt.includes('limpar')) {
           if (!btn.classList.contains('is-btn-done')) {
             const orig = btn.innerHTML;
@@ -406,48 +567,28 @@
           }
           return;
         }
-
         if (ACTION_RE.test(txt)) {
           const done = txt.includes('baixar') || txt.includes('exportar') ? 'Exportado'
             : txt.includes('copiar') ? 'Copiado'
-            : txt.includes('converter') ? 'Convertido'
             : txt.includes('adicionar') || txt.includes('linha') ? 'Adicionado'
             : 'Pronto';
-          setTimeout(() => runBtnSync(btn, done, 600), 10);
-        }
-
-        if (btn.id === 'lapa-btnLoadCltDemo' && typeof window.uiGenerate === 'function') {
-          setTimeout(() => {
-            const stats = mount.querySelector('.lapa-stats, #lapa-kpi-strip');
-            if (stats) {
-              const r = stats.getBoundingClientRect();
-              if (r.height >= 40 && r.height <= 260) {
-                try { window.uiGenerate(stats, { mode: 'skeleton', duration: 920 }); } catch (_) {}
-              }
-            }
-          }, 60);
+          setTimeout(() => runBtnSync(btn, done, 580), 10);
         }
       }, true);
     }
 
     function montarModulo(payload) {
-      // 1. Injeta CSS dedicado do Operador Eletrônico ANTES do portal-override-css para manter os 9 temas soberanos!
       const oldStyle = document.getElementById('lapa-dynamic-css');
       if (oldStyle) oldStyle.remove();
       const styleEl = document.createElement('style');
       styleEl.id = 'lapa-dynamic-css';
       styleEl.textContent = payload.css || '';
       const overrideLink = document.getElementById('portal-override-css');
-      if (overrideLink && overrideLink.parentNode) {
-        overrideLink.parentNode.insertBefore(styleEl, overrideLink);
-      } else {
-        document.head.appendChild(styleEl);
-      }
+      if (overrideLink && overrideLink.parentNode) overrideLink.parentNode.insertBefore(styleEl, overrideLink);
+      else document.head.appendChild(styleEl);
 
-      // 2. Injeta HTML exclusivo do módulo
       mount.innerHTML = payload.html || '';
 
-      // 3. Conecta os modelos Excel embutidos no cofre (para download protegido)
       if (payload.modelos && typeof payload.modelos === 'object') {
         Object.entries(payload.modelos).forEach(([hrefRel, b64]) => {
           const link = mount.querySelector(`a[href="${hrefRel}"]`);
@@ -461,17 +602,13 @@
         });
       }
 
-      // 4. Exibe shell e oculta login
       if (userNameEl) userNameEl.textContent = payload.user || 'operador';
       loginScreen.style.display = 'none';
       shell.style.display = 'block';
 
-      // 5. Inicializa lógica isolada do Operador Eletrônico (lapa131.js)
       const runner = new Function(payload.js || '');
       runner();
-
-      // 6. Liga animações táteis e efeito IA seguro nos KPIs
-      wirePortalAnimations();
+      initOperadorAnimations();
     }
 
     function bloquearSessao() {
@@ -485,45 +622,22 @@
     loginForm.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       clearError();
-
-      if (!window.crypto || !window.crypto.subtle) {
-        showError('Este navegador bloqueou a API de criptografia (Web Crypto). Acesse via HTTPS (GitHub Pages) ou localhost.');
-        return;
-      }
+      if (!window.crypto || !window.crypto.subtle) { showError('Este navegador bloqueou a API de criptografia (Web Crypto). Acesse via HTTPS (GitHub Pages) ou localhost.'); return; }
       const vault = window.__OPERADOR_VAULT__;
-      if (!vault || !vault.ct) {
-        showError('Cofre criptografado (vault.js) não encontrado. Verifique a publicação dos arquivos.');
-        return;
-      }
-
+      if (!vault || !vault.ct) { showError('Cofre criptografado (vault.js) não encontrado.'); return; }
       const user = inputUser.value.trim();
       const pass = inputPass.value;
-      if (!user || !pass) {
-        showError('Informe usuário e senha para continuar.');
-        return;
-      }
+      if (!user || !pass) { showError('Informe usuário e senha para continuar.'); return; }
 
       loginBtn.disabled = true;
       const originalLabel = loginBtn.textContent;
       loginBtn.textContent = 'Verificando e descriptografando…';
-
       try {
-        if (failedAttempts > 0) {
-          const delayMs = Math.min(failedAttempts * 600, 3000);
-          await new Promise(r => setTimeout(r, delayMs));
-        }
-
+        if (failedAttempts > 0) await new Promise(r => setTimeout(r, Math.min(failedAttempts * 600, 3000)));
         const salt = b64ToBytes(vault.salt);
         const keyMaterial = await deriveKeyBytes(user, pass, salt, vault.iter || 250000);
         const payload = await decryptWithKeyMaterial(keyMaterial, vault);
-
-        try {
-          sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-            k: bytesToB64(keyMaterial),
-            builtAt: vault.builtAt || ''
-          }));
-        } catch (_) {}
-
+        try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ k: bytesToB64(keyMaterial), builtAt: vault.builtAt || '' })); } catch (_) {}
         failedAttempts = 0;
         inputPass.value = '';
         montarModulo(payload);
@@ -538,19 +652,14 @@
       }
     });
 
-    // Restaura sessão ativa somente na mesma aba (sessionStorage é limpo ao fechar a aba)
     (async () => {
       try {
         const raw = sessionStorage.getItem(SESSION_KEY);
         const vault = window.__OPERADOR_VAULT__;
         if (!raw || !vault || !window.crypto || !window.crypto.subtle) return;
         const saved = JSON.parse(raw);
-        if (!saved || !saved.k || saved.builtAt !== (vault.builtAt || '')) {
-          sessionStorage.removeItem(SESSION_KEY);
-          return;
-        }
-        const keyMaterial = b64ToBytes(saved.k);
-        const payload = await decryptWithKeyMaterial(keyMaterial, vault);
+        if (!saved || !saved.k || saved.builtAt !== (vault.builtAt || '')) { sessionStorage.removeItem(SESSION_KEY); return; }
+        const payload = await decryptWithKeyMaterial(b64ToBytes(saved.k), vault);
         montarModulo(payload);
       } catch (_) {
         try { sessionStorage.removeItem(SESSION_KEY); } catch (__) {}
