@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="corporate">
+<html lang="pt-BR" data-theme="ocean-clean">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,75 +7,101 @@
   <link rel="icon" type="image/png" href="operador-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/transitions.css" />
+  <link rel="stylesheet" href="styles/ui-moments.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+  <link rel="stylesheet" href="vendor/ui-generation.css" />
+  <link id="portal-override-css" rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Wallpaper -->
-  <div class="glass-wallpaper" aria-hidden="true">
-    <div class="aurora-mesh"></div>
-  </div>
 
-  <!-- TELA DE LOGIN (ÚNICO CONTEÚDO ANTES DA AUTENTICAÇÃO) -->
-  <section id="portal-login-screen" class="portal-login-screen">
-    <div class="glass-surface portal-login-card">
-      <div class="portal-brand">
-        <div class="portal-brand-ico" aria-hidden="true">
-          <img src="operador-icon.png" alt="Operador Eletrônico" class="portal-brand-img" />
-        </div>
-        <div>
-          <h1>Operador Eletrônico</h1>
-          <p>DeathCore RH · Gerador LAPA 1.3.1 (PRODESP / SGP)</p>
-        </div>
+  <!-- TELA DE LOGIN (ÚNICO CONTEÚDO ANTES DA AUTENTICAÇÃO — 9 TEMAS DEATHCORE RH) -->
+  <section id="portal-login-screen" class="login-overlay is-visible" role="dialog" aria-modal="true" aria-labelledby="portal-login-heading">
+    <div class="login-scene" aria-hidden="true">
+      <div class="login-orb login-orb-1"></div>
+      <div class="login-orb login-orb-2"></div>
+      <div class="login-orb login-orb-3"></div>
+    </div>
+
+    <header class="login-topbar">
+      <div class="login-brand">
+        <span class="brand-mark" style="background:var(--accent-primary);color:var(--ink-inverse);border:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        </span>
+        <span>Operador Eletrônico</span>
       </div>
 
-      <div class="portal-security-badge">
-        🔒 Acesso restrito · Módulo protegido por criptografia AES-256
+      <!-- Compact 9-Theme Dropdown Grouped in the Top-Right Corner -->
+      <div class="dropdown-anchor login-theme-dd-wrap" id="portal-login-theme-dd">
+        <button type="button" class="topbar-pill-btn login-theme-trigger" id="portal-theme-login-btn" data-dropdown-trigger="portal-theme-login-menu" aria-haspopup="true" aria-expanded="false" title="Trocar tema">
+          <span class="swatch-dots" id="portal-theme-login-swatches">
+            <span class="swatch-dot" style="background:#052659;"></span>
+            <span class="swatch-dot" style="background:#5483B3;"></span>
+            <span class="swatch-dot" style="background:#C1E8FF;"></span>
+          </span>
+          <span id="portal-theme-login-label">Ocean Clean</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="dropdown-panel t-dropdown" id="portal-theme-login-menu" data-origin="top-right" role="menu" style="min-width:248px;max-height:380px;overflow-y:auto;"></div>
       </div>
+    </header>
 
-      <form id="portal-login-form" autocomplete="on">
-        <div class="portal-form-group">
-          <label for="portal-user">Usuário</label>
-          <input type="text" id="portal-user" name="username" autocomplete="username" placeholder="Digite seu usuário" required autofocus />
-        </div>
-
-        <div class="portal-form-group">
-          <label for="portal-pass">Senha</label>
-          <div class="portal-input-wrap">
-            <input type="password" id="portal-pass" name="password" autocomplete="current-password" placeholder="Digite a senha de acesso" required style="padding-right: 76px;" />
-            <button type="button" class="portal-toggle-pwd" id="portal-toggle-pwd">Mostrar</button>
+    <div class="login-center">
+      <div class="login-glass-card">
+        <div class="portal-brand-head">
+          <div class="portal-brand-chip" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+          </div>
+          <div>
+            <h1 class="login-heading" id="portal-login-heading" style="font-size:1.32rem;letter-spacing:0.02em;">Operador Eletrônico</h1>
+            <p class="login-sub" style="margin:4px 0 0;">DeathCore RH • Gerador LAPA 1.3.1 (PRODESP / SGP)</p>
           </div>
         </div>
 
-        <button type="submit" class="btn-accent-solid portal-login-btn" id="portal-login-btn">
-          Desbloquear Operador Eletrônico
-        </button>
+        <div class="portal-security-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Acesso restrito · Cofre criptografado AES-256</span>
+        </div>
 
-        <div id="portal-login-error" class="portal-login-error" role="alert"></div>
-      </form>
+        <form id="portal-login-form" autocomplete="on">
+          <div class="login-field t-input-wrap">
+            <label for="portal-user">Usuário</label>
+            <div class="login-input-box">
+              <input type="text" class="login-input t-input" id="portal-user" name="username" autocomplete="username" placeholder="Digite seu usuário" required autofocus />
+            </div>
+          </div>
 
-      <div class="portal-login-footer">
-        <span>Somente módulo Operador Eletrônico</span>
-        <select class="portal-theme-select" id="portal-theme-login" aria-label="Tema visual">
-          <option value="corporate">Corporativo</option>
-          <option value="soft-dark">Dark Suave</option>
-          <option value="corporate-dark">Corporativo Dark</option>
-          <option value="pitch-black">◼ Preto Total (Abissal)</option>
-          <option value="soft">Soft Frost</option>
-          <option value="light">Crystal Light</option>
-          <option value="dark">Aurora Dark</option>
-        </select>
+          <div class="login-field t-input-wrap">
+            <label for="portal-pass">Senha</label>
+            <div class="login-input-box">
+              <input type="password" class="login-input t-input" id="portal-pass" name="password" autocomplete="current-password" placeholder="Digite a senha de acesso" required style="padding-right: 76px !important;" />
+              <button type="button" class="portal-toggle-pwd" id="portal-toggle-pwd">Mostrar</button>
+            </div>
+          </div>
+
+          <button type="submit" class="login-submit" id="portal-login-btn" style="margin-top:8px;">
+            Desbloquear Operador Eletrônico
+          </button>
+
+          <div id="portal-login-error" class="portal-login-error" role="alert"></div>
+        </form>
+
+        <div class="login-foot">
+          Descriptografia 100% local na memória do navegador
+        </div>
       </div>
     </div>
   </section>
 
   <!-- SHELL AUTENTICADO (PREENCHIDO APENAS APÓS DESCRIPTOGRAFIA) -->
   <div id="portal-shell" class="portal-shell" style="display:none;">
-    <header class="glass-surface portal-topbar">
+    <header class="portal-topbar">
       <div class="portal-topbar-brand">
-        <div class="portal-brand-ico" style="width:40px;height:40px;border-radius:11px;" aria-hidden="true">
-          <img src="operador-icon.png" alt="Operador Eletrônico" class="portal-brand-img" />
+        <div class="portal-topbar-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
         </div>
         <div>
           <strong>Operador Eletrônico — Gerador LAPA 1.3.1</strong>
@@ -84,18 +110,28 @@
       </div>
 
       <div class="portal-topbar-actions">
-        <span class="portal-user-pill" id="portal-user-badge">👤 operador</span>
-        <select class="portal-theme-select" id="portal-theme-app" aria-label="Tema visual">
-          <option value="corporate">Corporativo</option>
-          <option value="soft-dark">Dark Suave</option>
-          <option value="corporate-dark">Corporativo Dark</option>
-          <option value="pitch-black">◼ Preto Total (Abissal)</option>
-          <option value="soft">Soft Frost</option>
-          <option value="light">Crystal Light</option>
-          <option value="dark">Aurora Dark</option>
-        </select>
-        <button type="button" class="btn-glass-sm portal-btn-logout" id="portal-btn-logout">
-          ⏻ Bloquear / Sair
+        <span class="portal-user-pill" id="portal-user-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span id="portal-user-name">operador</span>
+        </span>
+
+        <!-- 9-Theme Dropdown with 3 Color Swatches -->
+        <div class="dropdown-anchor" id="portal-app-theme-dd">
+          <button type="button" class="topbar-pill-btn" id="portal-theme-app-btn" data-dropdown-trigger="portal-theme-app-menu" aria-haspopup="true" aria-expanded="false" title="Trocar tema">
+            <span class="swatch-dots" id="portal-theme-app-swatches">
+              <span class="swatch-dot" style="background:#052659;"></span>
+              <span class="swatch-dot" style="background:#5483B3;"></span>
+              <span class="swatch-dot" style="background:#C1E8FF;"></span>
+            </span>
+            <span id="portal-theme-app-label">Ocean Clean</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="dropdown-panel t-dropdown" id="portal-theme-app-menu" data-origin="top-right" role="menu" style="min-width:248px;max-height:380px;overflow-y:auto;"></div>
+        </div>
+
+        <button type="button" class="portal-btn-logout" id="portal-btn-logout">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Bloquear / Sair</span>
         </button>
       </div>
     </header>
@@ -103,13 +139,37 @@
     <main id="portal-app-mount"></main>
   </div>
 
-  <!-- Cofre criptografado -->
+  <!-- Efeito ui-generation (compatível com GitHub Pages e file://) -->
+  <script src="vendor/ui-generation-bundle.js"></script>
+  <!-- Cofre criptografado (INTACTO) -->
   <script src="vault.js"></script>
   <script>
   (() => {
-    const THEME_KEY = 'operador_portal_tema_v1';
+    const THEME_KEY = 'operador_portal_tema_v2';
+    const LEGACY_THEME_KEY = 'operador_portal_tema_v1';
     const SESSION_KEY = 'operador_portal_session_v1';
-    const TEMAS_VALIDOS = ['corporate', 'soft-dark', 'corporate-dark', 'pitch-black', 'soft', 'light', 'dark'];
+
+    const THEMES = [
+      { id: 'ocean-clean',      label: 'Ocean Clean',      swatches: ['#052659', '#5483B3', '#C1E8FF'] },
+      { id: 'antigravity-dark', label: 'Antigravity Dark', swatches: ['#0E1117', '#4C8DF6', '#A78BFA'] },
+      { id: 'nebula-violet',    label: 'Nebula Violet',    swatches: ['#171B2C', '#7A6EA8', '#B5A9D6'] },
+      { id: 'solar-indigo',     label: 'Solar Indigo',     swatches: ['#1A233A', '#E69B19', '#F7C97E'] },
+      { id: 'ember-dusk',       label: 'Ember Dusk',       swatches: ['#1A151B', '#D94A43', '#F29B8E'] },
+      { id: 'aurora-mist',      label: 'Aurora Mist',      swatches: ['#152232', '#C38EB4', '#90D1D6'] },
+      { id: 'amethyst-dawn',    label: 'Amethyst Dawn',    swatches: ['#2B192E', '#DFB6B2', '#854F6C'] },
+      { id: 'nocturne-plum',    label: 'Nocturne Plum',    swatches: ['#1A1624', '#B47A9A', '#E2C4D4'] },
+      { id: 'velvet-slate',     label: 'Velvet Slate',     swatches: ['#1C1E26', '#AAA2B3', '#DDD8E4'] }
+    ];
+    const THEME_IDS = THEMES.map(t => t.id);
+    const LEGACY_MAP = {
+      corporate: 'ocean-clean',
+      light: 'ocean-clean',
+      soft: 'ocean-clean',
+      'corporate-dark': 'antigravity-dark',
+      'soft-dark': 'antigravity-dark',
+      'pitch-black': 'antigravity-dark',
+      dark: 'nebula-violet'
+    };
 
     const loginScreen = document.getElementById('portal-login-screen');
     const loginForm   = document.getElementById('portal-login-form');
@@ -120,25 +180,95 @@
     const loginError  = document.getElementById('portal-login-error');
     const shell       = document.getElementById('portal-shell');
     const mount       = document.getElementById('portal-app-mount');
-    const userBadge   = document.getElementById('portal-user-badge');
+    const userNameEl  = document.getElementById('portal-user-name');
     const btnLogout   = document.getElementById('portal-btn-logout');
-    const selLogin    = document.getElementById('portal-theme-login');
-    const selApp      = document.getElementById('portal-theme-app');
 
     let failedAttempts = 0;
     const activeBlobUrls = [];
+    let openMenuEl = null;
 
-    function aplicarTema(tema) {
-      const t = TEMAS_VALIDOS.includes(tema) ? tema : 'corporate';
-      document.documentElement.setAttribute('data-theme', t);
-      selLogin.value = t;
-      selApp.value = t;
-      try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+    function resolveTheme(raw) {
+      if (THEME_IDS.includes(raw)) return raw;
+      if (LEGACY_MAP[raw]) return LEGACY_MAP[raw];
+      return 'ocean-clean';
     }
 
-    aplicarTema(localStorage.getItem(THEME_KEY) || 'corporate');
-    selLogin.addEventListener('change', () => aplicarTema(selLogin.value));
-    selApp.addEventListener('change', () => aplicarTema(selApp.value));
+    function closeMenu(menu) {
+      if (!menu || !menu.classList.contains('is-open')) return;
+      menu.classList.remove('is-open');
+      menu.classList.add('is-closing');
+      setTimeout(() => menu.classList.remove('is-closing'), 160);
+      if (openMenuEl === menu) openMenuEl = null;
+    }
+
+    function toggleMenu(menu) {
+      if (!menu) return;
+      if (menu.classList.contains('is-open')) { closeMenu(menu); return; }
+      if (openMenuEl && openMenuEl !== menu) closeMenu(openMenuEl);
+      menu.classList.remove('is-closing');
+      menu.classList.add('is-open');
+      openMenuEl = menu;
+    }
+
+    function buildThemeMenus() {
+      const itemsHTML = THEMES.map(t => (
+        '<button type="button" class="dropdown-item" data-set-theme="' + t.id + '" role="menuitem">' +
+          '<span class="swatch-dots">' +
+            t.swatches.map(c => '<span class="swatch-dot" style="background:' + c + ';"></span>').join('') +
+          '</span>' +
+          '<span>' + t.label + '</span>' +
+          '<span class="check-mark">✓</span>' +
+        '</button>'
+      )).join('');
+
+      ['portal-theme-login-menu', 'portal-theme-app-menu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = itemsHTML;
+      });
+
+      document.querySelectorAll('[data-dropdown-trigger]').forEach(btn => {
+        const menu = document.getElementById(btn.dataset.dropdownTrigger);
+        if (!menu) return;
+        btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(menu); });
+      });
+
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          aplicarTema(btn.dataset.setTheme);
+          closeMenu(document.getElementById('portal-theme-login-menu'));
+          closeMenu(document.getElementById('portal-theme-app-menu'));
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (openMenuEl && !openMenuEl.contains(e.target)) closeMenu(openMenuEl);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && openMenuEl) closeMenu(openMenuEl);
+      });
+    }
+
+    function aplicarTema(tema) {
+      const id = resolveTheme(tema);
+      const meta = THEMES.find(t => t.id === id) || THEMES[0];
+      document.documentElement.setAttribute('data-theme', id);
+      const swHTML = meta.swatches.map(c => '<span class="swatch-dot" style="background:' + c + ';"></span>').join('');
+      ['portal-theme-login-label', 'portal-theme-app-label'].forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.textContent = meta.label;
+      });
+      ['portal-theme-login-swatches', 'portal-theme-app-swatches'].forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.innerHTML = swHTML;
+      });
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.dataset.setTheme === id);
+      });
+      try { localStorage.setItem(THEME_KEY, id); } catch (_) {}
+    }
+
+    buildThemeMenus();
+    aplicarTema(localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY) || 'ocean-clean');
 
     togglePwd.addEventListener('click', () => {
       const isPwd = inputPass.type === 'password';
@@ -149,10 +279,15 @@
     function showError(msg) {
       loginError.textContent = msg;
       loginError.classList.add('show');
+      inputPass.classList.remove('is-shaking');
+      void inputPass.offsetWidth;
+      inputPass.classList.add('is-error', 'is-shaking');
+      setTimeout(() => inputPass.classList.remove('is-shaking'), 420);
     }
     function clearError() {
       loginError.textContent = '';
       loginError.classList.remove('show');
+      inputPass.classList.remove('is-error');
     }
 
     function b64ToBytes(b64) {
@@ -213,14 +348,101 @@
       return JSON.parse(jsonText);
     }
 
+    /* Tactile Sync Progress Pill (0% → 100% → Emerald Checkmark) + Green Limpar */
+    function runBtnSync(btn, doneLabel, dur) {
+      if (!btn || btn.classList.contains('is-btn-syncing') || btn.classList.contains('is-btn-done')) return;
+      const origHTML = btn.innerHTML;
+      btn.classList.add('is-btn-syncing');
+      btn.innerHTML =
+        '<span class="btn-sync-wrap" aria-hidden="true">' +
+          '<span class="btn-sync-track"><span class="btn-sync-fill"></span></span>' +
+          '<span class="btn-sync-pct">0%</span>' +
+        '</span>';
+      const fill = btn.querySelector('.btn-sync-fill');
+      const pctEl = btn.querySelector('.btn-sync-pct');
+      const totalDur = dur || 620;
+      const start = performance.now();
+
+      const finish = () => {
+        btn.classList.remove('is-btn-syncing');
+        btn.classList.add('is-btn-done');
+        btn.innerHTML =
+          '<span class="btn-done-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span>' +
+          '<span>' + (doneLabel || 'Pronto') + '</span>';
+        setTimeout(() => {
+          btn.classList.remove('is-btn-done');
+          btn.innerHTML = origHTML;
+        }, 1450);
+      };
+
+      const tick = (now) => {
+        const t = Math.min(1, (now - start) / totalDur);
+        const pct = Math.min(100, Math.round((1 - Math.pow(1 - t, 2.2)) * 100));
+        if (fill) fill.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (t < 1) requestAnimationFrame(tick);
+        else finish();
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function wirePortalAnimations() {
+      if (mount.dataset.animBound) return;
+      mount.dataset.animBound = '1';
+      const ACTION_RE = /(converter|baixar|carregar|exemplo|exportar|copiar|adicionar|linha|aplicar|preencher|sobrescrever|importar|gerar|salvar|processar|subir|ver layout)/i;
+
+      mount.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const txt = (btn.textContent || '').trim().toLowerCase();
+        if (!txt || txt.includes('fechar') || txt.includes('cancelar') || txt.includes('expandir') || txt.includes('recolher')) return;
+
+        if (txt.includes('limpar')) {
+          if (!btn.classList.contains('is-btn-done')) {
+            const orig = btn.innerHTML;
+            btn.classList.add('is-btn-done');
+            btn.innerHTML = '<span class="btn-done-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>Limpo</span>';
+            setTimeout(() => { btn.classList.remove('is-btn-done'); btn.innerHTML = orig; }, 1350);
+          }
+          return;
+        }
+
+        if (ACTION_RE.test(txt)) {
+          const done = txt.includes('baixar') || txt.includes('exportar') ? 'Exportado'
+            : txt.includes('copiar') ? 'Copiado'
+            : txt.includes('converter') ? 'Convertido'
+            : txt.includes('adicionar') || txt.includes('linha') ? 'Adicionado'
+            : 'Pronto';
+          setTimeout(() => runBtnSync(btn, done, 600), 10);
+        }
+
+        if (btn.id === 'lapa-btnLoadCltDemo' && typeof window.uiGenerate === 'function') {
+          setTimeout(() => {
+            const stats = mount.querySelector('.lapa-stats, #lapa-kpi-strip');
+            if (stats) {
+              const r = stats.getBoundingClientRect();
+              if (r.height >= 40 && r.height <= 260) {
+                try { window.uiGenerate(stats, { mode: 'skeleton', duration: 920 }); } catch (_) {}
+              }
+            }
+          }, 60);
+        }
+      }, true);
+    }
+
     function montarModulo(payload) {
-      // 1. Injeta CSS dedicado do Operador Eletrônico
+      // 1. Injeta CSS dedicado do Operador Eletrônico ANTES do portal-override-css para manter os 9 temas soberanos!
       const oldStyle = document.getElementById('lapa-dynamic-css');
       if (oldStyle) oldStyle.remove();
       const styleEl = document.createElement('style');
       styleEl.id = 'lapa-dynamic-css';
       styleEl.textContent = payload.css || '';
-      document.head.appendChild(styleEl);
+      const overrideLink = document.getElementById('portal-override-css');
+      if (overrideLink && overrideLink.parentNode) {
+        overrideLink.parentNode.insertBefore(styleEl, overrideLink);
+      } else {
+        document.head.appendChild(styleEl);
+      }
 
       // 2. Injeta HTML exclusivo do módulo
       mount.innerHTML = payload.html || '';
@@ -240,13 +462,16 @@
       }
 
       // 4. Exibe shell e oculta login
-      userBadge.textContent = '👤 ' + (payload.user || 'operador');
+      if (userNameEl) userNameEl.textContent = payload.user || 'operador';
       loginScreen.style.display = 'none';
       shell.style.display = 'block';
 
       // 5. Inicializa lógica isolada do Operador Eletrônico (lapa131.js)
       const runner = new Function(payload.js || '');
       runner();
+
+      // 6. Liga animações táteis e efeito IA seguro nos KPIs
+      wirePortalAnimations();
     }
 
     function bloquearSessao() {
@@ -280,7 +505,7 @@
 
       loginBtn.disabled = true;
       const originalLabel = loginBtn.textContent;
-      loginBtn.textContent = 'Verificando e descriptografando...';
+      loginBtn.textContent = 'Verificando e descriptografando…';
 
       try {
         if (failedAttempts > 0) {
@@ -292,7 +517,6 @@
         const keyMaterial = await deriveKeyBytes(user, pass, salt, vault.iter || 250000);
         const payload = await decryptWithKeyMaterial(keyMaterial, vault);
 
-        // Mantém a sessão apenas enquanto esta aba permanecer aberta
         try {
           sessionStorage.setItem(SESSION_KEY, JSON.stringify({
             k: bytesToB64(keyMaterial),

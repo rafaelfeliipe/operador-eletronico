@@ -1,0 +1,1728 @@
+/* ==========================================================================
+   DeathCore RH — UI Moments Tactile Controls (adapted from guanmo-ai/ui-moments, MIT)
+   Mapped cleanly to DeathCore RH 6-theme CSS custom properties
+   ========================================================================== */
+
+:root {
+  --um-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --um-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --um-press-ease: cubic-bezier(0.2, 0, 0, 1);
+  --um-return-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── 1. Ink Switch (Circular clip-path ink bleed + spring thumb) ── */
+.um-ink {
+  position: relative;
+  width: 54px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: box-shadow 200ms ease;
+}
+.um-ink-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-primary);
+  clip-path: circle(0px at 15px 50%);
+  transition: clip-path 420ms var(--um-ease);
+}
+.um-ink[aria-checked="true"] .um-ink-fill {
+  clip-path: circle(58px at 39px 50%);
+}
+.um-ink-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: 0 2px 6px rgba(2, 16, 36, 0.22);
+  transition: translate 480ms var(--um-spring), scale 180ms var(--um-press-ease);
+}
+.um-ink-knob::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--accent-secondary);
+  transition: scale 360ms var(--um-spring) 180ms;
+}
+.um-ink[aria-checked="true"] .um-ink-knob {
+  translate: 24px 0;
+}
+.um-ink[aria-checked="true"] .um-ink-knob::after {
+  scale: 0;
+  transition-delay: 0s;
+  transition-duration: 180ms;
+}
+.um-ink:active .um-ink-knob {
+  scale: 0.9 0.96;
+}
+.um-ink:hover .um-ink-knob {
+  box-shadow: 0 2px 8px rgba(2, 16, 36, 0.26), 0 0 0 3px var(--accent-ring);
+}
+
+/* ── 2. Hold to Confirm (Press-and-hold destructive safety button) ── */
+.um-hold-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.um-hold {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid rgba(220, 38, 38, 0.34);
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition:
+    width 480ms var(--um-spring),
+    transform 220ms var(--um-spring),
+    background 260ms ease,
+    color 260ms ease,
+    border-color 260ms ease;
+}
+.um-hold[data-holding] {
+  transform: scale(0.975);
+}
+.um-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(220, 38, 38, 0.22);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.um-hold-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+.um-hold-check {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 380ms var(--um-ease) 160ms;
+}
+.um-hold[data-done] {
+  width: 48px;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  cursor: default;
+}
+.um-hold[data-done] .um-hold-label,
+.um-hold[data-done] .um-hold-fill {
+  opacity: 0;
+}
+.um-hold[data-done] .um-hold-check {
+  stroke-dashoffset: 0;
+}
+.um-hold-hint {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+  min-height: 16px;
+}
+
+/* ── 3. Odometer Stepper Pill (Video 2 — Directional rolling digits + circular buttons) ── */
+.um-stepper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 46px;
+  width: 100%;
+  max-width: 196px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 2px 8px -2px rgba(2, 16, 36, 0.10);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+html:not([data-theme="ocean-clean"]) .um-stepper {
+  background: color-mix(in srgb, var(--bg-card) 92%, #ffffff 8%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 6px 18px -4px rgba(0, 0, 0, 0.45);
+}
+.um-stepper:hover {
+  border-color: var(--border-strong);
+}
+.um-stepper:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.um-stepper.um-stepper--compact {
+  height: 38px;
+  max-width: 100%;
+  padding: 3px;
+  gap: 2px;
+}
+.um-step-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  flex-shrink: 0;
+  transition:
+    transform 340ms var(--um-spring),
+    background 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease;
+}
+.um-stepper--compact .um-step-btn {
+  width: 30px;
+  height: 30px;
+}
+.um-step-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+.um-step-btn:active,
+.um-step-btn[data-pressing] {
+  transform: scale(0.84);
+  transition-duration: 110ms;
+}
+.um-step-btn[aria-disabled="true"] {
+  opacity: 0.34;
+}
+.um-reels-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.um-reels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  padding: 0 2px;
+  outline: none;
+}
+.um-stepper--compact .um-reels {
+  font-size: 1.02rem;
+}
+.um-reel {
+  --line: 28px;
+  height: var(--line);
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  transition: opacity 260ms ease;
+}
+.um-stepper--compact .um-reel {
+  --line: 24px;
+}
+.um-reel[data-zero="true"] {
+  opacity: 0.28;
+}
+.um-strip {
+  display: flex;
+  flex-direction: column;
+  line-height: var(--line);
+  width: 0.64em;
+  text-align: center;
+  will-change: transform;
+}
+.um-stepper-unit {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  opacity: 0.72;
+  margin-left: 1px;
+}
+.um-stepper--compact .um-stepper-unit {
+  font-size: 0.6rem;
+}
+
+/* ── 4. Swipe to Confirm (Spring-physics slide track) ── */
+.um-swipe {
+  position: relative;
+  width: 286px;
+  max-width: 100%;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--bg-pill-track);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+.um-swipe::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  transform: scaleX(calc(0.16 + 0.84 * var(--progress, 0)));
+  transform-origin: left;
+}
+.um-swipe[data-done]::before {
+  background: var(--success-soft);
+}
+.um-swipe-hint {
+  position: absolute;
+  inset: 0 12px 0 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: calc(1 - var(--progress, 0));
+}
+.um-swipe-hint i {
+  width: 7px;
+  height: 7px;
+  border-right: 1.8px solid currentColor;
+  border-top: 1.8px solid currentColor;
+  transform: rotate(45deg);
+  animation: um-swipe-chev 1.5s ease-in-out calc(var(--n) * 0.16s) infinite;
+}
+@keyframes um-swipe-chev {
+  0%, 100% { opacity: 0.22; }
+  45%      { opacity: 1; }
+}
+.um-swipe-done-label {
+  position: absolute;
+  inset: 0 50px 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--success-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+.um-swipe[data-done] .um-swipe-done-label {
+  opacity: 1;
+}
+.um-swipe-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: var(--ink-inverse);
+  display: grid;
+  place-items: center;
+  transform: translateX(calc(var(--x, 0) * 1px));
+  cursor: grab;
+  touch-action: pan-y;
+  box-shadow: 0 4px 12px -2px rgba(2, 16, 36, 0.28);
+  transition: background 240ms ease, scale 140ms var(--um-return-ease);
+}
+.um-swipe[data-drag] .um-swipe-knob {
+  scale: 0.94;
+  cursor: grabbing;
+}
+.um-swipe[data-done] .um-swipe-knob {
+  background: var(--success);
+  color: #ffffff;
+}
+.um-swipe-knob svg {
+  grid-area: 1 / 1;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 180ms ease, scale 280ms var(--um-spring);
+}
+.um-swipe-knob .done { opacity: 0; scale: 0.4; }
+.um-swipe[data-done] .um-swipe-knob .go { opacity: 0; scale: 0.4; }
+.um-swipe[data-done] .um-swipe-knob .done { opacity: 1; scale: 1; }
+
+/* ── 5. Copy Morph Button (Clip → Checkmark + Label Roll) ── */
+.um-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease, background 200ms ease, transform 220ms var(--um-spring);
+}
+.um-copy:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+.um-copy:active { transform: scale(0.95); }
+.um-copy[data-done] {
+  color: var(--success-ink);
+  border-color: rgba(5, 150, 105, 0.4);
+  background: var(--success-soft);
+}
+.um-copy-icon {
+  display: grid;
+  width: 14px;
+  height: 14px;
+}
+.um-copy-icon svg {
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: scale 300ms var(--um-spring), opacity 180ms ease;
+}
+.um-copy-icon .check {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  transition: stroke-dashoffset 320ms var(--um-ease) 80ms;
+}
+.um-copy[data-done] .um-copy-icon .clip { scale: 0.35; opacity: 0; }
+.um-copy[data-done] .um-copy-icon .check { stroke-dashoffset: 0; }
+
+.um-swap {
+  display: grid;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.um-swap > * {
+  grid-area: 1 / 1;
+  transition: translate 340ms var(--um-spring), opacity 200ms ease;
+}
+.um-swap > :last-child { translate: 0 115%; opacity: 0; }
+[data-done] .um-swap > :first-child { translate: 0 -115%; opacity: 0; }
+[data-done] .um-swap > :last-child { translate: 0 0; opacity: 1; }
+
+/* ── 6. Paper Plane Send Button (Launch & Return) ── */
+.um-plane-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 240ms ease, color 240ms ease, border-color 240ms ease, transform 220ms var(--um-spring);
+}
+.um-plane-btn:hover { background: var(--border-subtle); }
+.um-plane-btn:active { transform: scale(0.95); }
+.um-plane-btn[data-done] {
+  background: var(--success-soft);
+  color: var(--success-ink);
+  border-color: rgba(5, 150, 105, 0.34);
+}
+.um-plane-icon {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  transition: width 320ms var(--um-spring), margin 320ms var(--um-spring), opacity 200ms ease;
+}
+.um-plane-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.um-plane-btn[data-done] .um-plane-icon {
+  width: 0;
+  margin-right: -7px;
+  opacity: 0;
+}
+
+/* ── 7. Download Ring Button (Morphs into Cancellable Progress Ring) ── */
+.um-dl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 162px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  transition: width 420ms var(--um-spring), background 240ms ease, border-color 240ms ease, color 240ms ease;
+}
+.um-dl:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+.um-dl[data-state="loading"],
+.um-dl[data-state="done"] {
+  width: 36px;
+}
+.um-dl-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: opacity 180ms ease;
+}
+.um-dl:not([data-state="idle"]) .um-dl-label { opacity: 0; }
+.um-dl-ring,
+.um-dl-check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease 100ms;
+}
+.um-dl-ring {
+  width: 26px;
+  height: 26px;
+  transform: rotate(-90deg);
+}
+.um-dl-ring circle { fill: none; stroke-width: 2.8; }
+.um-dl-ring .track { stroke: var(--border-subtle); }
+.um-dl-ring .bar {
+  stroke: var(--accent-primary);
+  stroke-linecap: round;
+  stroke-dasharray: 69.1;
+  stroke-dashoffset: 69.1;
+}
+.um-dl[data-state="loading"] .um-dl-ring { opacity: 1; }
+.um-dl-check {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+  transition: opacity 180ms ease, stroke-dashoffset 320ms var(--um-ease) 80ms;
+}
+.um-dl[data-state="done"] {
+  background: var(--success);
+  border-color: var(--success);
+}
+.um-dl[data-state="done"] .um-dl-check {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+
+/* ── 8. Bell Toggle (Swinging bell + mute slash + popping badge) ── */
+.um-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 240ms ease, border-color 200ms ease, transform 240ms var(--um-spring);
+}
+.um-bell:hover { border-color: var(--border-strong); color: var(--ink-primary); }
+.um-bell:active { transform: scale(0.92); }
+.um-bell[aria-pressed="true"] { color: var(--accent-primary); }
+.um-bell svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.um-bell .body,
+.um-bell .clapper {
+  transform-box: view-box;
+  transform-origin: 12px 3px;
+}
+.um-bell .slash {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  transition: stroke-dashoffset 320ms var(--um-ease);
+}
+.um-bell[aria-pressed="false"] .slash { stroke-dashoffset: 0; }
+.um-bell-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  border: 2px solid var(--bg-canvas);
+  background: var(--danger);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: scale 320ms var(--um-spring);
+}
+.um-bell[aria-pressed="false"] .um-bell-badge { scale: 0; }
+
+/* ── 9. Floating Radial Quick-Action Menu (Bottom-Right Arc Fan) ── */
+.um-radial {
+  position: fixed;
+  right: 26px;
+  bottom: 26px;
+  z-index: 75;
+  width: 54px;
+  height: 54px;
+}
+.um-radial-main {
+  position: relative;
+  z-index: 2;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+  color: var(--ink-inverse);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 14px 32px -8px rgba(2, 16, 36, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 280ms var(--um-spring), box-shadow 240ms ease;
+}
+.um-radial-main:hover {
+  transform: scale(1.06);
+  box-shadow: 0 18px 36px -8px rgba(2, 16, 36, 0.5);
+}
+.um-radial-main svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: rotate 380ms var(--um-spring);
+}
+.um-radial-main[aria-expanded="true"] svg {
+  rotate: 45deg;
+}
+
+.um-radial-items button {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-float);
+  transform: translate(0, 0) scale(0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 420ms var(--um-spring) calc((3 - var(--n)) * 28ms),
+    opacity 200ms ease,
+    background 160ms ease,
+    color 160ms ease;
+}
+.um-radial-items[data-open] button {
+  transform: translate(var(--dx), var(--dy)) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: calc(var(--n) * 42ms);
+}
+.um-radial-items button:hover {
+  background: var(--accent-primary);
+  color: var(--ink-inverse);
+  border-color: var(--accent-primary);
+}
+.um-radial-items button svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Push toast stack slightly up when radial FAB sits in bottom-right */
+.toast-stack {
+  bottom: 92px;
+}
+
+/* ── 10. Pulse Matrix (4×4 Header Matrix + Interactive Calendar Matrix Ripple) ── */
+.um-pm-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 11px 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    color 180ms ease,
+    transform 220ms var(--um-spring);
+}
+.um-pm-trigger:hover {
+  border-color: var(--accent-secondary);
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+.um-pm-trigger:active {
+  transform: scale(0.95);
+}
+
+.um-pulse-matrix {
+  --pm-cycle: 1400ms;
+  display: inline-grid;
+  grid-template-columns: repeat(4, 3.5px);
+  grid-template-rows: repeat(4, 3.5px);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+.um-pulse-matrix i {
+  display: block;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  animation: um-pm-dot var(--pm-cycle) ease-in-out infinite;
+}
+/* Inner 2×2 core fires at 0ms */
+.um-pulse-matrix i:nth-child(6),
+.um-pulse-matrix i:nth-child(7),
+.um-pulse-matrix i:nth-child(10),
+.um-pulse-matrix i:nth-child(11) {
+  animation-delay: 0ms;
+}
+/* Edge ring fires at 180ms */
+.um-pulse-matrix i:nth-child(2),
+.um-pulse-matrix i:nth-child(3),
+.um-pulse-matrix i:nth-child(5),
+.um-pulse-matrix i:nth-child(8),
+.um-pulse-matrix i:nth-child(9),
+.um-pulse-matrix i:nth-child(12),
+.um-pulse-matrix i:nth-child(14),
+.um-pulse-matrix i:nth-child(15) {
+  animation-delay: 180ms;
+}
+/* Outer corners fire at 340ms */
+.um-pulse-matrix i:nth-child(1),
+.um-pulse-matrix i:nth-child(4),
+.um-pulse-matrix i:nth-child(13),
+.um-pulse-matrix i:nth-child(16) {
+  animation-delay: 340ms;
+}
+@keyframes um-pm-dot {
+  0%, 55%, 100% {
+    background: var(--border-strong);
+    transform: scale(0.82);
+    opacity: 0.45;
+  }
+  20% {
+    background: var(--accent-primary);
+    transform: scale(1.22);
+    opacity: 1;
+    box-shadow: 0 0 5px var(--accent-secondary);
+  }
+}
+
+/* Interactive Magnet Pulse Matrix Calendar Grid (Pure GPU transform + opacity — zero per-frame repaints) */
+.cal-grid.um-cal-matrix {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--border-subtle);
+  cursor: crosshair;
+  background: var(--bg-subtle);
+  transition: border-color 240ms ease;
+}
+.cal-grid.um-cal-matrix:hover {
+  border-color: var(--border-strong);
+}
+.cal-grid.um-cal-matrix .cal-day {
+  position: relative;
+  will-change: transform, opacity;
+  transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(calc(1 + var(--p, 0) * 0.34));
+  opacity: calc(0.68 + var(--p, 0) * 0.32);
+  transition:
+    transform 380ms var(--um-spring),
+    opacity 200ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.cal-grid.um-cal-matrix[data-magnet-active="true"] .cal-day {
+  transition:
+    transform 90ms ease-out,
+    opacity 100ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.cal-grid.um-cal-matrix .cal-day[data-magnet-near="1"] {
+  background: var(--accent-primary);
+  color: var(--ink-inverse);
+  z-index: 3;
+}
+.cal-grid.um-cal-matrix .cal-day.is-today,
+.cal-grid.um-cal-matrix .cal-day.is-mark-green,
+.cal-grid.um-cal-matrix .cal-day.is-mark-blue,
+.cal-grid.um-cal-matrix .cal-day.is-mark-red {
+  opacity: 1;
+}
+.cal-grid.um-cal-matrix .cal-day.is-pm-origin {
+  box-shadow: inset 0 0 0 2px var(--accent-primary), 0 0 12px var(--accent-ring);
+  font-weight: 800;
+  opacity: 1;
+}
+.cal-grid.um-cal-matrix .cal-day.is-pm-wave {
+  animation: um-cal-matrix-wave 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--pm-delay, 0ms) both;
+}
+@keyframes um-cal-matrix-wave {
+  0% {
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(1);
+  }
+  32% {
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(1.26);
+    background: var(--accent-primary);
+    color: var(--ink-inverse);
+    box-shadow: 0 0 0 3px var(--accent-ring), 0 8px 18px -4px rgba(2, 16, 36, 0.36);
+    z-index: 4;
+  }
+  100% {
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(calc(1 + var(--p, 0) * 0.36));
+  }
+}
+
+/* Ambient matrix micro-beacon on marked payroll days */
+.cal-grid.um-cal-matrix .cal-day.is-mark-green::after,
+.cal-grid.um-cal-matrix .cal-day.is-mark-blue::after,
+.cal-grid.um-cal-matrix .cal-day.is-mark-red::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 3.5px;
+  height: 3.5px;
+  margin-left: -1.75px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: um-cal-beacon 2.2s ease-in-out infinite;
+}
+.cal-grid.um-cal-matrix .cal-day.is-mark-blue::after { animation-delay: 0.4s; }
+.cal-grid.um-cal-matrix .cal-day.is-mark-red::after { animation-delay: 0.8s; }
+@keyframes um-cal-beacon {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50%      { opacity: 1; transform: scale(1.3); }
+}
+
+.schedule-item.is-pm-focus {
+  border-color: var(--accent-secondary);
+  background: var(--bg-card);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+/* ── 11. Orbit Dots (Counter-Rotating Orbital Telemetry Dots) ── */
+.um-orbit-dots {
+  --size: 22px;
+  --color: var(--accent-primary);
+  --period: 1.75s;
+  position: relative;
+  display: inline-block;
+  width: var(--size);
+  height: var(--size);
+  color: var(--color);
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.um-orbit-dots .um-orbit-track {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: calc(var(--size) * 0.055) solid currentColor;
+  opacity: 0.22;
+}
+.um-orbit-dots .um-orbit-core {
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+  animation: um-orbit-core var(--period) ease-in-out infinite;
+}
+.um-orbit-dots .um-orbit-star {
+  position: absolute;
+  inset: 0;
+  animation: um-orbit-turn var(--period) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.um-orbit-dots .um-orbit-star::before {
+  content: "";
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 20%;
+  aspect-ratio: 1;
+  margin-left: -10%;
+  border-radius: 50%;
+  background: currentColor;
+  animation: um-orbit-scale calc(var(--period) / 2) ease-in-out infinite;
+}
+.um-orbit-dots .um-orbit-star.is-b {
+  animation-direction: reverse;
+  animation-duration: calc(var(--period) * 1.15);
+}
+.um-orbit-dots .um-orbit-star.is-b::before {
+  top: auto;
+  bottom: 6%;
+  opacity: 0.82;
+}
+.um-orbit-dots .um-orbit-star.is-c {
+  animation-duration: calc(var(--period) * 1.55);
+  animation-timing-function: linear;
+}
+.um-orbit-dots .um-orbit-star.is-c::before {
+  top: 50%;
+  left: 6%;
+  margin-left: 0;
+  margin-top: -8%;
+  width: 15%;
+  opacity: 0.65;
+}
+@keyframes um-orbit-turn {
+  to { transform: rotate(1turn); }
+}
+@keyframes um-orbit-scale {
+  0%, 100% { transform: scale(1.05); }
+  50%      { transform: scale(0.55); }
+}
+@keyframes um-orbit-core {
+  0%, 100% { transform: scale(0.82); opacity: 0.4; }
+  50%      { transform: scale(1.15); opacity: 0.85; }
+}
+
+.um-orbit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-subtle);
+  color: var(--accent-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── 12. Interactive Radial Burst Ring (Calibração de Conformidade • Índice eSocial) ── */
+.um-burst-stage {
+  position: relative;
+  width: 100%;
+  min-height: 298px;
+  border-radius: 20px;
+  padding: 16px 20px;
+  background: radial-gradient(circle at 50% 50%, #161b26 0%, #0b0e14 68%, #07090d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-theme="ocean-clean"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #102b54 0%, #061836 66%, #030e22 100%);
+  border-color: rgba(125, 160, 202, 0.24);
+}
+html[data-theme="antigravity-dark"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #151b2b 0%, #0b0e16 66%, #06080d 100%);
+  border-color: rgba(138, 180, 248, 0.16);
+}
+html[data-theme="nebula-violet"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #2a1e4d 0%, #130d27 68%, #090614 100%);
+  border-color: rgba(139, 124, 199, 0.22);
+}
+html[data-theme="solar-indigo"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #2d2b55 0%, #1a192c 68%, #101018 100%);
+  border-color: rgba(244, 166, 42, 0.20);
+}
+html[data-theme="ember-dusk"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #3a2a3f 0%, #1f2833 68%, #121a21 100%);
+  border-color: rgba(185, 78, 86, 0.22);
+}
+html[data-theme="aurora-mist"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #26425a 0%, #122436 68%, #08121e 100%);
+  border-color: rgba(195, 142, 180, 0.22);
+}
+html[data-theme="nocturne-plum"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #24172b 0%, #120c18 68%, #0a070f 100%);
+}
+html[data-theme="amethyst-dawn"] .um-burst-stage {
+  background: radial-gradient(circle at 50% 50%, #2c154a 0%, #170a28 68%, #0d0518 100%);
+}
+.um-burst-svg {
+  width: 336px;
+  max-width: 100%;
+  height: 274px;
+  overflow: visible;
+  display: block;
+}
+.um-burst-ray {
+  transform-box: view-box;
+  transform-origin: 168px 137px;
+  will-change: d, opacity;
+  transition: fill 220ms ease;
+}
+.um-burst-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+.um-burst-pct {
+  font-family: var(--font-display);
+  font-size: 1.92rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.um-burst-sub {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(226, 232, 240, 0.66);
+  margin-top: 4px;
+}
+
+.um-burst-callout {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  background: rgba(13, 17, 26, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.65);
+  color: #f8fafc;
+  pointer-events: auto;
+  cursor: pointer;
+  will-change: transform;
+  transform: translate3d(var(--bx, 0px), var(--by, 0px), 0);
+  transition:
+    transform 240ms var(--um-spring),
+    border-color 180ms ease,
+    background 180ms ease;
+}
+.um-burst-callout:hover,
+.um-burst-callout.is-active {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(22, 28, 42, 0.92);
+  box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+.um-burst-callout.pos-tr {
+  top: 26px;
+  right: 18px;
+}
+.um-burst-callout.pos-bl {
+  bottom: 26px;
+  left: 18px;
+}
+.um-burst-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.um-burst-c-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.15;
+}
+.um-burst-c-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: rgba(226, 232, 240, 0.72);
+  margin-top: 2px;
+}
+.um-burst-c-meta strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* ── 13. eSocial Pipeline Card (UI Moments Step Track + Stroke Checklist) ── */
+.um-pipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.um-step-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+.um-step-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(2, 16, 36, 0.08);
+  transition: transform 260ms var(--um-spring), background 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+.um-step-nav-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+.um-step-nav-btn:active:not(:disabled) {
+  transform: scale(0.86);
+}
+.um-step-nav-btn:disabled {
+  opacity: 0.34;
+  cursor: default;
+}
+.um-step-nav-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.um-steptrack {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 13px 10px 11px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+.um-steptrack-rail {
+  position: absolute;
+  top: 25px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  overflow: hidden;
+  z-index: 0;
+}
+.um-steptrack-fill {
+  height: 100%;
+  width: calc(var(--f, 0) * 100%);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--success) 0%, var(--accent-primary) 100%);
+  transition: width 460ms var(--um-ease);
+}
+.um-steptrack-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+}
+.um-steptrack-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: border-color 240ms ease, background 240ms ease, color 240ms ease, box-shadow 260ms ease, transform 260ms var(--um-spring);
+}
+.um-steptrack-node:hover .um-steptrack-dot {
+  transform: scale(1.1);
+}
+.um-steptrack-node.is-done .um-steptrack-dot {
+  background: var(--success);
+  border-color: var(--success);
+  color: #ffffff;
+}
+.um-steptrack-node.is-active .um-steptrack-dot {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--ink-inverse);
+  box-shadow: 0 0 0 5px var(--accent-ring);
+  animation: um-step-pop 420ms var(--um-spring);
+}
+@keyframes um-step-pop {
+  50% { transform: scale(1.28); }
+}
+.um-steptrack-code {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  line-height: 1.1;
+}
+.um-steptrack-node.is-active .um-steptrack-code {
+  color: var(--accent-primary);
+}
+.um-steptrack-sub {
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+  line-height: 1.1;
+}
+
+.um-pipe-brief {
+  position: relative;
+  padding: 13px 14px 13px 16px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+.um-pipe-brief::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-primary);
+}
+.um-pipe-brief-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.um-pipe-brief-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+.um-pipe-brief-desc {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+  margin: 0 0 10px;
+}
+.um-pipe-metrics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.um-pipe-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.um-pipe-chip strong {
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+/* UI Moments: Pipeline Visual Charts (Tide Progress Liquid Sphere + Kinetic Spectrum) */
+.um-pipe-charts {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.um-pipe-chart-box {
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.um-pipe-chart-box.is-tide {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+}
+.um-tide {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  padding: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow:
+    inset 0 2px 6px rgba(2, 16, 36, 0.08),
+    0 8px 20px -8px rgba(5, 38, 89, 0.25);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 320ms var(--um-spring), border-color 200ms ease;
+}
+.um-tide:hover {
+  border-color: var(--accent-secondary);
+  transform: scale(1.04);
+}
+.um-tide:active {
+  transform: scale(0.95);
+  transition-duration: 120ms;
+}
+.um-tide canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.um-tide-caption {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  text-align: center;
+  line-height: 1.2;
+}
+.um-tide-sub {
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.um-spec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.um-spec-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+.um-spec-readout {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.um-spec-bars {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  align-items: end;
+  gap: 5px;
+  height: 70px;
+  padding: 6px 2px 2px;
+  cursor: crosshair;
+}
+.um-spec-bar {
+  position: relative;
+  height: var(--h, 24%);
+  min-height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-secondary) 0%, var(--accent-primary) 100%);
+  opacity: calc(0.42 + var(--tone, 0.5) * 0.58);
+  transform-origin: bottom center;
+  transform: scaleY(var(--boost, 1));
+  transition:
+    height 520ms var(--um-spring) calc(var(--i, 0) * 18ms),
+    transform 240ms var(--um-spring),
+    opacity 180ms ease,
+    box-shadow 180ms ease;
+}
+.um-spec-bar.is-hot {
+  opacity: 1;
+  background: linear-gradient(180deg, var(--success) 0%, var(--accent-primary) 100%);
+  box-shadow: 0 0 12px var(--accent-ring);
+}
+.um-seg-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.um-seg-bar {
+  display: flex;
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  background: var(--bg-pill-track);
+}
+.um-seg-bar span {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 540ms var(--um-ease);
+}
+.um-seg-ok { background: var(--success); }
+.um-seg-rev { background: var(--accent-primary); }
+.um-seg-wait { background: var(--border-strong); }
+.um-seg-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+.um-seg-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.um-seg-legend i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.um-pipe-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ── 14. Composição de Encargos (Interactive 3-Ring Concentric Gauge + Plan-Picker Tiles) ── */
+.um-enc-hero {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 4px 0 12px;
+}
+.um-enc-gauge {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+}
+.um-enc-svg {
+  width: 152px;
+  height: 152px;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.um-enc-track {
+  fill: none;
+  stroke: var(--border-subtle);
+  stroke-width: 9.5;
+  opacity: 0.72;
+}
+.um-enc-arc {
+  fill: none;
+  stroke-width: 9.5;
+  stroke-linecap: round;
+  cursor: pointer;
+  transition:
+    stroke-dashoffset 880ms var(--um-ease),
+    stroke-width 260ms var(--um-spring),
+    opacity 220ms ease,
+    filter 220ms ease;
+}
+.um-enc-arc.is-active {
+  stroke-width: 11.5;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px var(--accent-ring));
+}
+.um-enc-arc.is-dimmed {
+  opacity: 0.34;
+}
+.um-enc-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+.um-enc-center-pct {
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.um-enc-center-lbl {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  max-width: 62px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.um-enc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.um-enc-tile {
+  position: relative;
+  width: 100%;
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  padding: 8px 11px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    transform 280ms var(--um-spring),
+    box-shadow 220ms ease;
+}
+.um-enc-tile:hover {
+  border-color: var(--border-strong);
+  transform: translateX(2px);
+}
+.um-enc-tile.is-active {
+  background: var(--bg-card);
+  border-color: var(--accent-secondary);
+  box-shadow: 0 6px 16px -8px rgba(5, 38, 89, 0.2), 0 0 0 2px var(--accent-ring);
+}
+.um-enc-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.um-enc-tile-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  min-width: 0;
+}
+.um-enc-tile-name span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.um-enc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.um-enc-tile-pct {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+.um-enc-tile.is-active .um-enc-tile-pct {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  border-color: transparent;
+}
+.um-enc-tile-val {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.1;
+  padding-left: 15px;
+}
+.um-enc-tile-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: transparent;
+}
+.um-enc-tile-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 0 2px 2px 0;
+  transition: width 760ms var(--um-ease);
+}
+
+.um-enc-strip {
+  display: flex;
+  height: 8px;
+  width: 100%;
+  gap: 3px;
+  padding: 1px;
+  border-radius: 999px;
+  background: var(--bg-pill-track);
+  margin-bottom: 12px;
+}
+.um-enc-seg {
+  height: 100%;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: width 760ms var(--um-ease), opacity 200ms ease, transform 240ms var(--um-spring);
+}
+.um-enc-seg.is-active {
+  transform: scaleY(1.25);
+  opacity: 1;
+}
+.um-enc-seg.is-dimmed {
+  opacity: 0.36;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .um-ink-fill, .um-ink-knob, .um-hold, .um-strip, .um-swipe-knob,
+  .um-copy-icon svg, .um-swap > *, .um-dl, .um-bell .slash,
+  .um-bell-badge, .um-radial-main svg, .um-radial-items button,
+  .um-pulse-matrix i, .cal-grid.um-cal-matrix .cal-day,
+  .cal-grid.um-cal-matrix .cal-day::after,
+  .um-orbit-dots *, .um-orbit-dots *::before,
+  .um-burst-callout, .um-steptrack-fill, .um-steptrack-dot,
+  .um-spec-bar, .um-seg-bar span, .um-tide,
+  .um-enc-arc, .um-enc-tile, .um-enc-tile-bar i, .um-enc-seg {
+    transition: none !important;
+    animation: none !important;
+  }
+}
