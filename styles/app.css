@@ -546,7 +546,7 @@ button, input, select, textarea {
     box-shadow var(--duration-fast) var(--ease-smooth-out),
     transform var(--duration-fast) var(--ease-smooth-out);
 }
-html:not([data-theme="ocean-clean"]) .card {
+html:not([data-theme="ocean-clean"]):not([data-theme="sunset-mesh"]):not([data-theme="emerald-atelier"]) .card {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 14px 36px -14px rgba(0, 0, 0, 0.55);
@@ -568,7 +568,7 @@ html:not([data-theme="ocean-clean"]) .card {
   padding: 16px 18px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
-html:not([data-theme="ocean-clean"]) .card-subtle {
+html:not([data-theme="ocean-clean"]):not([data-theme="sunset-mesh"]):not([data-theme="emerald-atelier"]) .card-subtle {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
@@ -1101,17 +1101,20 @@ html[data-theme="nocturne-plum"] .pyr-bar.is-race {
 html[data-theme="antigravity-dark"] .pyr-bar.is-race {
   background: linear-gradient(90deg, #4C8DF6, #A78BFA);
 }
-html[data-theme="nebula-violet"] .pyr-bar.is-race {
-  background: linear-gradient(90deg, #5A3B8C, #C9C2E3);
+html[data-theme="sunset-mesh"] .pyr-bar.is-race {
+  background: linear-gradient(90deg, #79336A, #D9586A);
 }
-html[data-theme="solar-indigo"] .pyr-bar.is-race {
-  background: linear-gradient(90deg, #6A5ACD, #F4A62A);
+html[data-theme="emerald-atelier"] .pyr-bar.is-race {
+  background: linear-gradient(90deg, #0F766E, #C26A1B);
 }
-html[data-theme="ember-dusk"] .pyr-bar.is-race {
-  background: linear-gradient(90deg, #784259, #BE4039);
+html[data-theme="dusk-mesh"] .pyr-bar.is-race {
+  background: linear-gradient(90deg, #E8628C, #F5A65B);
 }
-html[data-theme="aurora-mist"] .pyr-bar.is-race {
-  background: linear-gradient(90deg, #86A8CF, #C38EB4);
+html[data-theme="dusk-berry"] .pyr-bar.is-race {
+  background: linear-gradient(90deg, #7B3379, #D9628B);
+}
+html[data-theme="eclipse-glass"] .pyr-bar.is-race {
+  background: linear-gradient(90deg, #569CFF, #818CF8);
 }
 .pyr-center {
   text-align: center;
@@ -2037,4 +2040,141 @@ table.data-table tr.highlight-row td {
   .pyramid-row { grid-template-columns: 42px 1fr 96px 1fr 42px; gap: 6px; }
   .cargo-row { grid-template-columns: 1fr 72px; }
   .cargo-track { display: none; }
+}
+
+/* ==========================================================================
+   Signature Visual Finishes — Dusk Mesh, Dusk Berry, Sunset Mesh, Eclipse Glass & Emerald Atelier
+   ========================================================================== */
+
+/* 1. DUSK MESH (Vibrant Violet + Rose-Terracotta Sidebar + Peach-Gold Hero) */
+html[data-theme="dusk-mesh"],
+html[data-theme="dusk-mesh"] body {
+  background:
+    radial-gradient(circle at 8% 14%, rgba(182, 82, 126, 0.50) 0%, transparent 46%),
+    radial-gradient(circle at 92% 18%, rgba(146, 62, 146, 0.36) 0%, transparent 44%),
+    radial-gradient(circle at 88% 88%, rgba(244, 152, 92, 0.24) 0%, transparent 42%),
+    #140a28;
+}
+html[data-theme="dusk-mesh"] .sidebar {
+  background: linear-gradient(180deg, #a65c70 0%, #7d3e69 32%, #422058 68%, #1c0e38 100%);
+}
+html[data-theme="dusk-mesh"] .kpi-card.is-hero {
+  background: linear-gradient(128deg, #9b3486 0%, #df5b76 54%, #f7a960 100%);
+  box-shadow: 0 18px 40px -14px rgba(245, 166, 91, 0.34), inset 0 1px 0 rgba(255, 232, 212, 0.28);
+}
+html[data-theme="dusk-mesh"] .topbar {
+  border-bottom-color: rgba(245, 166, 91, 0.22);
+}
+html[data-theme="dusk-mesh"] .nav-group-label {
+  color: rgba(255, 224, 230, 0.56);
+}
+html[data-theme="dusk-mesh"] .um-spec-bar {
+  background: linear-gradient(180deg, #f7a960 0%, #e8628c 100%);
+}
+
+/* 2. DUSK BERRY (Deep Obsidian-Plum + Berry-Magenta Hero & Dusty Plum Sidebar) */
+html[data-theme="dusk-berry"],
+html[data-theme="dusk-berry"] body {
+  background:
+    radial-gradient(circle at 8% 18%, rgba(128, 46, 92, 0.42) 0%, transparent 48%),
+    radial-gradient(circle at 92% 76%, rgba(142, 54, 96, 0.30) 0%, transparent 46%),
+    #10081c;
+}
+html[data-theme="dusk-berry"] .sidebar {
+  background: linear-gradient(180deg, #793d5a 0%, #522854 36%, #2c1542 70%, #140b24 100%);
+}
+html[data-theme="dusk-berry"] .kpi-card.is-hero {
+  background: linear-gradient(128deg, #4f226d 0%, #83347b 54%, #bd507a 100%);
+  box-shadow: 0 18px 40px -14px rgba(189, 80, 122, 0.30), inset 0 1px 0 rgba(255, 214, 232, 0.22);
+}
+html[data-theme="dusk-berry"] .topbar {
+  border-bottom-color: rgba(217, 98, 139, 0.20);
+}
+html[data-theme="dusk-berry"] .nav-group-label {
+  color: rgba(242, 214, 228, 0.52);
+}
+html[data-theme="dusk-berry"] .um-spec-bar {
+  background: linear-gradient(180deg, #f29f58 0%, #d9628b 100%);
+}
+
+/* 3. SUNSET MESH (Warm Ivory Light Canvas + Peach/Blush Mesh + Terracotta-to-Violet Sidebar) */
+html[data-theme="sunset-mesh"],
+html[data-theme="sunset-mesh"] body {
+  background:
+    radial-gradient(circle at 6% 24%, rgba(252, 216, 178, 0.72) 0%, transparent 48%),
+    radial-gradient(circle at 94% 28%, rgba(240, 186, 194, 0.65) 0%, transparent 50%),
+    radial-gradient(circle at 50% 92%, rgba(250, 228, 210, 0.75) 0%, transparent 52%),
+    #f6e7dc;
+}
+html[data-theme="sunset-mesh"] .sidebar {
+  background: linear-gradient(180deg, #b85c6b 0%, #8b3b6d 42%, #552364 76%, #381754 100%);
+}
+html[data-theme="sunset-mesh"] .kpi-card.is-hero {
+  background: linear-gradient(128deg, #562377 0%, #8b3676 56%, #c65372 100%);
+  box-shadow: 0 16px 36px -14px rgba(121, 51, 106, 0.36), inset 0 1px 0 rgba(255, 236, 230, 0.22);
+}
+html[data-theme="sunset-mesh"] .nav-group-label {
+  color: rgba(255, 232, 228, 0.56);
+}
+html[data-theme="sunset-mesh"] .um-spec-bar {
+  background: linear-gradient(180deg, #e77373 0%, #c44a6b 100%);
+}
+
+/* 4. EMERALD ATELIER (Editorial Linen Light + Obsidian-Pine Sidebar + Teal/Copper Accents) */
+html[data-theme="emerald-atelier"],
+html[data-theme="emerald-atelier"] body {
+  background:
+    radial-gradient(circle at 10% 14%, rgba(15, 118, 110, 0.08) 0%, transparent 46%),
+    radial-gradient(circle at 92% 86%, rgba(194, 106, 27, 0.08) 0%, transparent 44%),
+    #e9ece6;
+}
+html[data-theme="emerald-atelier"] .sidebar {
+  background: linear-gradient(180deg, #163029 0%, #0f221d 55%, #091512 100%);
+}
+html[data-theme="emerald-atelier"] .kpi-card.is-hero {
+  background: linear-gradient(132deg, #0d2b24 0%, #0f5c54 58%, #158076 100%);
+  box-shadow: 0 16px 34px -14px rgba(15, 118, 110, 0.36), inset 0 1px 0 rgba(209, 250, 229, 0.18);
+}
+html[data-theme="emerald-atelier"] .nav-group-label {
+  color: rgba(187, 229, 212, 0.48);
+}
+html[data-theme="emerald-atelier"] .um-spec-bar {
+  background: linear-gradient(180deg, #2a9d8f 0%, #0f766e 100%);
+}
+
+/* 5. ECLIPSE GLASS (Midnight Obsidian Glass + Warm Amber Eclipse Rim + Sapphire/Indigo) */
+html[data-theme="eclipse-glass"],
+html[data-theme="eclipse-glass"] body {
+  background:
+    radial-gradient(circle at 96% 68%, rgba(234, 136, 48, 0.30) 0%, transparent 38%),
+    radial-gradient(circle at 8% 12%, rgba(56, 128, 255, 0.20) 0%, transparent 44%),
+    radial-gradient(circle at 52% 96%, rgba(99, 102, 241, 0.14) 0%, transparent 46%),
+    #060912;
+}
+html[data-theme="eclipse-glass"] .app-shell {
+  background: rgba(11, 17, 31, 0.90);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+html[data-theme="eclipse-glass"] .sidebar {
+  background: linear-gradient(180deg, rgba(12, 19, 34, 0.96) 0%, rgba(7, 11, 21, 0.98) 100%);
+  border-right: 1px solid rgba(116, 162, 255, 0.10);
+}
+html[data-theme="eclipse-glass"] .card,
+html[data-theme="eclipse-glass"] .kpi-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+html[data-theme="eclipse-glass"] .kpi-card.is-hero {
+  background:
+    radial-gradient(circle at 84% 22%, rgba(126, 182, 255, 0.34) 0%, transparent 56%),
+    linear-gradient(132deg, #10203a 0%, #1b365d 56%, #0d1628 100%);
+  border: 1px solid rgba(126, 182, 255, 0.28);
+  box-shadow: 0 18px 40px -14px rgba(59, 130, 246, 0.30), inset 0 1px 0 rgba(191, 219, 254, 0.22);
+}
+html[data-theme="eclipse-glass"] .topbar {
+  border-bottom-color: rgba(116, 162, 255, 0.14);
+}
+html[data-theme="eclipse-glass"] .um-spec-bar {
+  background: linear-gradient(180deg, #8b87ff 0%, #569cff 100%);
 }
